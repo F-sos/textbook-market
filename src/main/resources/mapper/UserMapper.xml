@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.textbook.mapper.UserMapper">
+
+    <!-- 通用字段 -->
+    <sql id="baseColumns">
+        id, username, password, real_name, student_no, college, phone, email,
+        avatar, role, status, credit_score, is_deleted, created_at, updated_at
+    </sql>
+
+    <select id="selectByUsername" resultType="com.campus.textbook.entity.User">
+        SELECT <include refid="baseColumns"/>
+        FROM user
+        WHERE username = #{username}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <select id="selectByStudentNo" resultType="com.campus.textbook.entity.User">
+        SELECT <include refid="baseColumns"/>
+        FROM user
+        WHERE student_no = #{studentNo}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <select id="listByRole" resultType="com.campus.textbook.entity.User">
+        SELECT <include refid="baseColumns"/>
+        FROM user
+        WHERE role = #{role}
+          AND is_deleted = 0
+        ORDER BY id ASC
+    </select>
+
+    <update id="updateStatus">
+        UPDATE user
+        SET status = #{status},
+            updated_at = NOW()
+        WHERE id = #{userId}
+          AND is_deleted = 0
+    </update>
+
+    <update id="updateCreditScore">
+        UPDATE user
+        SET credit_score = GREATEST(0, credit_score + #{delta}),
+            updated_at = NOW()
+        WHERE id = #{userId}
+          AND is_deleted = 0
+    </update>
+
+    <select id="pageUsers" resultType="com.campus.textbook.entity.User">
+        SELECT <include refid="baseColumns"/>
+        FROM user
+        <where>
+            is_deleted = 0
+            <if test="keyword != null and keyword != ''">
+                AND (username LIKE CONCAT('%', #{keyword}, '%')
+                  OR real_name LIKE CONCAT('%', #{keyword}, '%')
+                  OR student_no LIKE CONCAT('%', #{keyword}, '%')
+                  OR college LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="role != null and role != ''">
+                AND role = #{role}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY id ASC
+    </select>
+
+    <update id="recalculateCreditScore">
+        UPDATE user
+        SET credit_score = IFNULL((
+                SELECT ROUND(AVG(r.rating), 2)
+                FROM review r
+                WHERE r.reviewee_id = #{userId}
+                  AND r.is_deleted = 0
+            ), 0),
+            updated_at = NOW()
+        WHERE id = #{userId}
+          AND is_deleted = 0
+    </update>
+
+    <update id="resetPassword">
+        UPDATE user
+        SET password = #{password},
+            updated_at = NOW()
+        WHERE id = #{userId}
+          AND is_deleted = 0
+    </update>
+
+</mapper>

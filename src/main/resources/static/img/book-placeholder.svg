@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="520" viewBox="0 0 400 520">
+    <rect width="400" height="520" fill="#eef1f5"/>
+    <rect x="30" y="40" width="340" height="440" rx="8" fill="#ffffff" stroke="#d7dde5" stroke-width="2"/>
+    <rect x="58" y="90" width="150" height="14" rx="7" fill="#dbe2ea"/>
+    <rect x="58" y="118" width="230" height="14" rx="7" fill="#e6ebf1"/>
+    <rect x="58" y="146" width="200" height="14" rx="7" fill="#e6ebf1"/>
+    <rect x="58" y="186" width="284" height="180" rx="6" fill="#f3f6f9"/>
+    <path d="M120 300 L160 250 L200 285 L240 230 L290 300 Z" fill="#c3cedb"/>
+    <circle cx="255" cy="230" r="16" fill="#d8e0ea"/>
+    <rect x="58" y="398" width="120" height="14" rx="7" fill="#e6ebf1"/>
+    <rect x="58" y="426" width="90" height="14" rx="7" fill="#eef1f5"/>
+    <text x="200" y="512" font-family="Microsoft YaHei, sans-serif" font-size="18" fill="#a8b3c1" text-anchor="middle">暂无封面</text>
+</svg>

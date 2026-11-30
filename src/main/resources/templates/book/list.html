@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('教材广场')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+
+        <div class="page-head">
+            <h2>教材广场</h2>
+            <div class="crumb"><a th:href="@{/}">首页</a> / 教材广场</div>
+        </div>
+
+        <!-- ================= 筛选栏 ================= -->
+        <form class="filter-bar" th:action="@{/books}" method="get">
+            <div class="row">
+                <input class="form-control keyword" type="text" name="keyword"
+                       th:value="${query.keyword}" placeholder="书名 / ISBN / 作者 / 课程名">
+
+                <select class="form-control" name="categoryId">
+                    <option value="">全部类别</option>
+                    <option th:each="c : ${categories}"
+                            th:value="${c.id}"
+                            th:text="${c.name}"
+                            th:selected="${c.id == query.categoryId}">类别</option>
+                </select>
+
+                <select class="form-control" name="conditionLevel">
+                    <option value="">全部成色</option>
+                    <option th:each="lv : ${T(com.campus.textbook.common.enums.ConditionLevel).values()}"
+                            th:value="${lv.name()}"
+                            th:text="${lv.desc}"
+                            th:selected="${lv.name() == query.conditionLevel}">成色</option>
+                </select>
+
+                <select class="form-control" name="tradeMethod">
+                    <option value="">全部交易方式</option>
+                    <option value="PICKUP" th:selected="${query.tradeMethod == 'PICKUP'}">校内自取</option>
+                    <option value="EXPRESS" th:selected="${query.tradeMethod == 'EXPRESS'}">快递邮寄</option>
+                </select>
+
+                <button class="btn" type="submit">筛选</button>
+                <a class="btn btn-ghost" th:href="@{/books}">重置</a>
+            </div>
+
+            <div class="row">
+                <input class="form-control" type="number" step="0.01" min="0" name="minPrice"
+                       th:value="${query.minPrice}" placeholder="最低价" style="width:110px;">
+                <span class="text-sub">—</span>
+                <input class="form-control" type="number" step="0.01" min="0" name="maxPrice"
+                       th:value="${query.maxPrice}" placeholder="最高价" style="width:110px;">
+                <input class="form-control" type="text" name="college"
+                       th:value="${query.college}" placeholder="所属学院" style="width:150px;">
+                <input class="form-control" type="text" name="courseName"
+                       th:value="${query.courseName}" placeholder="课程名" style="width:150px;">
+            </div>
+        </form>
+
+        <!-- ================= 排序 ================= -->
+        <div class="flex-between mb-16">
+            <div class="text-sub">
+                共 <b th:text="${page.total}">0</b> 本教材
+                <span th:if="${query.keyword != null and query.keyword != ''}">
+                    ，关键词「<b th:text="${query.keyword}">kw</b>」
+                </span>
+            </div>
+            <div class="flex gap-8">
+                <a class="btn btn-sm" th:href="${baseUrl} + '&sort=latest'"
+                   th:classappend="${query.sort == 'latest'} ? 'btn-accent' : 'btn-ghost'">最新</a>
+                <a class="btn btn-sm" th:href="${baseUrl} + '&sort=price_asc'"
+                   th:classappend="${query.sort == 'price_asc'} ? 'btn-accent' : 'btn-ghost'">价格↑</a>
+                <a class="btn btn-sm" th:href="${baseUrl} + '&sort=price_desc'"
+                   th:classappend="${query.sort == 'price_desc'} ? 'btn-accent' : 'btn-ghost'">价格↓</a>
+                <a class="btn btn-sm" th:href="${baseUrl} + '&sort=sales'"
+                   th:classappend="${query.sort == 'sales'} ? 'btn-accent' : 'btn-ghost'">销量</a>
+                <a class="btn btn-sm" th:href="${baseUrl} + '&sort=rating'"
+                   th:classappend="${query.sort == 'rating'} ? 'btn-accent' : 'btn-ghost'">评分</a>
+                <a class="btn btn-sm" th:href="${baseUrl} + '&sort=hot'"
+                   th:classappend="${query.sort == 'hot'} ? 'btn-accent' : 'btn-ghost'">浏览</a>
+            </div>
+        </div>
+
+        <!-- ================= 列表 ================= -->
+        <div th:if="${page.isEmpty()}" class="card empty">
+            <div class="icon">📚</div>
+            <div>没有找到符合条件的教材</div>
+            <div class="tips">换个关键词，或者 <a th:href="@{/books}">清空筛选条件</a> 试试</div>
+        </div>
+
+        <div th:unless="${page.isEmpty()}" class="book-grid">
+            <a class="book-card" th:each="b : ${page.list}" th:href="@{/books/{id}(id=${b.id})}">
+                <div class="cover">
+                    <img th:if="${b.coverUrl != null}" th:src="${b.coverUrl}" th:alt="${b.title}">
+                    <img th:if="${b.coverUrl == null}" src="/img/book-placeholder.svg" alt="暂无封面">
+                    <span class="tag" th:if="${b.stock != null and b.stock <= 0}">已售罄</span>
+                    <span class="tag" th:if="${b.stock != null and b.stock > 0}" th:text="'库存 ' + ${b.stock}">库存</span>
+                </div>
+                <div class="body">
+                    <div class="title" th:text="${b.title}">书名</div>
+                    <div class="meta">
+                        <span th:text="${b.categoryName}">类别</span>
+                        · <span th:text="${b.edition} ?: '—'">版次</span>
+                        · <span th:text="${b.conditionLevelDesc}">成色</span>
+                    </div>
+                    <div class="price">
+                        ¥<span th:text="${b.price}">0.00</span>
+                        <span class="origin" th:if="${b.originalPrice != null and b.originalPrice > b.price}"
+                              th:text="'¥' + ${b.originalPrice}">¥0.00</span>
+                    </div>
+                    <div class="foot">
+                        <span th:text="${b.sellerName}">卖家</span>
+                        <span>
+                            <span class="stars">
+                                <span th:if="${b.avgRating != null and b.avgRating.doubleValue() >= 1}">★</span>
+                                <span th:if="${b.avgRating == null or b.avgRating.doubleValue() < 1}" class="off">★</span>
+                            </span>
+                            <span th:text="${b.avgRating}">0.0</span>
+                            <span th:text="'(' + ${b.reviewCount} + ')'">(0)</span>
+                        </span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- ================= 分页 ================= -->
+        <div th:replace="~{common/_pagination :: pagination(${page}, ${baseUrl})}"></div>
+
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

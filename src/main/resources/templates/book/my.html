@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('我的发布')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+
+        <div class="page-head">
+            <h2>我的发布</h2>
+            <div class="crumb"><a th:href="@{/}">首页</a> / <a th:href="@{/user/profile}">个人中心</a> / 我的发布</div>
+        </div>
+
+        <div class="flex-between mb-16">
+            <div class="text-sub">共 <b th:text="${page.total}">0</b> 本教材</div>
+            <a class="btn btn-accent" th:href="@{/books/publish}">发布新教材</a>
+        </div>
+
+        <div th:if="${page.isEmpty()}" class="card empty">
+            <div class="icon">📝</div>
+            <div>还没有发布过教材</div>
+            <div class="tips"><a th:href="@{/books/publish}">去发布第一本教材</a></div>
+        </div>
+
+        <div class="card" th:unless="${page.isEmpty()}">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>教材</th>
+                        <th>价格</th>
+                        <th>库存/销量</th>
+                        <th>审核状态</th>
+                        <th>发布时间</th>
+                        <th style="text-align:right;">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${page.list}">
+                        <td>
+                            <div class="flex gap-12" style="align-items:center;">
+                                <img th:src="${b.coverUrl ?: '/img/book-placeholder.svg'}"
+                                     alt="" style="width:48px;height:48px;object-fit:cover;border-radius:4px;">
+                                <div>
+                                    <div style="font-weight:600;" th:text="${b.title}">书名</div>
+                                    <div class="text-sub" style="font-size:12px;"
+                                         th:text="${b.categoryName} + ' · ' + ${b.conditionLevelDesc}">信息</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>¥<span th:text="${b.price}">0.00</span></td>
+                        <td th:text="${b.stock} + ' / ' + ${b.sales}">0/0</td>
+                        <td>
+                            <span class="badge badge-warning" th:if="${b.auditStatus == 'PENDING'}">待审核</span>
+                            <span class="badge badge-success" th:if="${b.auditStatus == 'APPROVED'}">已通过</span>
+                            <span class="badge badge-danger" th:if="${b.auditStatus == 'REJECTED'}">已驳回</span>
+                            <span class="badge badge-mute" th:if="${b.auditStatus == 'OFF_SHELF'}">已下架</span>
+                        </td>
+                        <td class="text-sub" th:text="${#temporals.format(b.createdAt, 'yyyy-MM-dd HH:mm')}">时间</td>
+                        <td style="text-align:right;">
+                            <a class="btn btn-sm btn-ghost" th:href="@{/books/{id}(id=${b.id})}">查看</a>
+                            <a class="btn btn-sm btn-ghost" th:href="@{/books/{id}/edit(id=${b.id})}">编辑</a>
+                            <a class="btn btn-sm btn-ghost" th:if="${b.auditStatus == 'APPROVED'}"
+                               th:href="@{/books/{id}/shelf(id=${b.id})}">下架</a>
+                            <a class="btn btn-sm btn-ghost" th:if="${b.auditStatus == 'OFF_SHELF'}"
+                               th:href="@{/books/{id}/shelf(id=${b.id})}">重新提交审核</a>
+                            <a class="btn btn-sm btn-ghost" th:if="${b.auditStatus != 'APPROVED' or b.sales == 0}"
+                               th:href="@{/books/{id}/delete(id=${b.id})}"
+                               onclick="return confirm('确定删除这本教材吗？');">删除</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div th:replace="~{common/_pagination :: pagination(${page}, ${baseUrl})}"></div>
+
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

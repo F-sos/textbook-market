@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('注册')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container" style="max-width:560px;">
+
+        <div class="card">
+            <div class="card-title">注册新账号</div>
+
+            <form th:action="@{/auth/register}" method="post" novalidate>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="username">登录账号 <span class="required">*</span></label>
+                        <input class="form-control" type="text" id="username" name="username"
+                               th:value="${registerForm?.username}" placeholder="4~50 位字母数字" required>
+                        <div class="form-error" th:if="${#fields.hasErrors('registerForm.username')}"
+                             th:errors="*{registerForm.username}">账号错误</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="studentNo">学号 <span class="required">*</span></label>
+                        <input class="form-control" type="text" id="studentNo" name="studentNo"
+                               th:value="${registerForm?.studentNo}" placeholder="6~20 位数字" required>
+                        <div class="form-error" th:if="${#fields.hasErrors('registerForm.studentNo')}"
+                             th:errors="*{registerForm.studentNo}">学号错误</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="realName">姓名 <span class="required">*</span></label>
+                        <input class="form-control" type="text" id="realName" name="realName"
+                               th:value="${registerForm?.realName}" placeholder="真实姓名" required>
+                        <div class="form-error" th:if="${#fields.hasErrors('registerForm.realName')}"
+                             th:errors="*{registerForm.realName}">姓名错误</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="college">学院</label>
+                        <input class="form-control" type="text" id="college" name="college"
+                               th:value="${registerForm?.college}" placeholder="如：计算机学院">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="phone">手机号</label>
+                        <input class="form-control" type="text" id="phone" name="phone"
+                               th:value="${registerForm?.phone}" placeholder="选填">
+                        <div class="form-error" th:if="${#fields.hasErrors('registerForm.phone')}"
+                             th:errors="*{registerForm.phone}">手机号错误</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="email">邮箱</label>
+                        <input class="form-control" type="email" id="email" name="email"
+                               th:value="${registerForm?.email}" placeholder="选填">
+                        <div class="form-error" th:if="${#fields.hasErrors('registerForm.email')}"
+                             th:errors="*{registerForm.email}">邮箱错误</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="password">密码 <span class="required">*</span></label>
+                        <input class="form-control" type="password" id="password" name="password"
+                               placeholder="6~20 位" required>
+                        <div class="form-error" th:if="${#fields.hasErrors('registerForm.password')}"
+                             th:errors="*{registerForm.password}">密码错误</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="confirmPassword">确认密码 <span class="required">*</span></label>
+                        <input class="form-control" type="password" id="confirmPassword" name="confirmPassword"
+                               placeholder="再次输入密码" required>
+                        <div class="form-error" th:if="${#fields.hasErrors('registerForm.confirmPassword')}"
+                             th:errors="*{registerForm.confirmPassword}">确认密码错误</div>
+                    </div>
+                </div>
+
+                <button class="btn btn-block btn-lg" type="submit">注 册</button>
+                <div class="form-hint text-center mt-8">已有账号？<a th:href="@{/login}">直接登录</a></div>
+            </form>
+        </div>
+
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

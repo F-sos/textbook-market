@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('我的评价')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+        <div class="page-head">
+            <h2>我的评价</h2>
+            <div class="crumb"><a th:href="@{/}">首页</a> / 我的评价</div>
+        </div>
+
+        <div class="tabs">
+            <a th:href="@{/reviews(tab='received')}" th:classappend="${tab == 'received'} ? 'active'">我收到的</a>
+            <a th:href="@{/reviews(tab='sent')}" th:classappend="${tab == 'sent'} ? 'active'">我发出的</a>
+        </div>
+
+        <div class="card">
+            <div class="empty-state" th:if="${page.empty}">
+                暂无评价记录。完成交易后，可以在订单详情中评价对方。
+            </div>
+
+            <div th:unless="${page.empty}">
+                <div th:each="r : ${page.list}" style="padding:16px 0;border-bottom:1px dashed var(--c-border);">
+                    <div class="flex-between">
+                        <div>
+                            <a th:href="@{/books/{id}(id=${r.textbookId})}"
+                               style="font-weight:600;" th:text="${r.textbookTitle}">教材</a>
+                            <div class="text-sub" style="font-size:12px;margin-top:4px;">
+                                <th:block th:if="${tab == 'sent'}">
+                                    评价对象：<span th:text="${r.revieweeName}">对方</span>
+                                </th:block>
+                                <th:block th:if="${tab == 'received'}">
+                                    评价人：<span th:text="${r.reviewerName}">对方</span>
+                                </th:block>
+                                · 订单评价
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="stars">
+                                <span th:each="i : ${#numbers.sequence(1,5)}"
+                                      th:classappend="${i <= r.rating} ? '' : 'off'">★</span>
+                            </div>
+                            <div class="text-mute" style="font-size:12px;"
+                                 th:text="${#temporals.format(r.createdAt, 'yyyy-MM-dd HH:mm')}">时间</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:8px;line-height:1.7;"
+                         th:text="${r.content == null or r.content.isBlank() ? '（未填写文字评价）' : r.content}">评价内容</div>
+                </div>
+            </div>
+
+            <div th:replace="~{common/_pagination :: pagination(${page}, ${baseUrl})}"></div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

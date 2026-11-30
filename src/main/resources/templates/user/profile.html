@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('个人资料')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+
+        <div class="page-head">
+            <h2>个人资料</h2>
+            <div class="crumb"><a th:href="@{/}">首页</a> / 个人资料</div>
+        </div>
+
+        <div class="card">
+            <div class="flex gap-16" style="align-items:center;margin-bottom:20px;">
+                <img th:src="${user?.avatar ?: '/img/avatar-placeholder.svg'}"
+                     alt="头像" style="width:72px;height:72px;border-radius:50%;object-fit:cover;background:#eee;">
+                <div>
+                    <div style="font-size:18px;font-weight:600;" th:text="${user?.realName}">用户</div>
+                    <div class="text-sub" style="font-size:13px;margin-top:4px;">
+                        账号 <span th:text="${user?.username}">—</span>
+                        · 学号 <span th:text="${user?.studentNo}">—</span>
+                        · 信用分 <span th:text="${user?.creditScore}">0.00</span>
+                    </div>
+                    <div class="mt-8">
+                        <span class="badge" th:if="${user?.role == 'ADMIN'}">管理员</span>
+                        <span class="badge badge-success" th:if="${user?.role == 'STUDENT'}">学生</span>
+                        <span class="badge badge-mute" th:if="${user?.status == 'BANNED'}">已封禁</span>
+                    </div>
+                </div>
+            </div>
+
+            <form th:action="@{/user/profile}" method="post" th:object="${profileForm}">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="realName">姓名</label>
+                        <input class="form-control" type="text" id="realName" name="realName"
+                               th:value="${profileForm?.realName ?: user?.realName}">
+                        <div class="form-error" th:if="${#fields.hasErrors('realName')}" th:errors="*{realName}">姓名错误</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="college">学院</label>
+                        <input class="form-control" type="text" id="college" name="college"
+                               th:value="${profileForm?.college ?: user?.college}">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="phone">手机号</label>
+                        <input class="form-control" type="text" id="phone" name="phone"
+                               th:value="${profileForm?.phone ?: user?.phone}">
+                        <div class="form-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">手机号错误</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="email">邮箱</label>
+                        <input class="form-control" type="email" id="email" name="email"
+                               th:value="${profileForm?.email ?: user?.email}">
+                        <div class="form-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">邮箱错误</div>
+                    </div>
+                </div>
+
+                <div class="flex gap-12 mt-16">
+                    <button class="btn" type="submit">保存资料</button>
+                    <a class="btn btn-ghost" th:href="@{/user/password}">修改密码</a>
+                    <a class="btn btn-ghost" th:href="@{/user/my-books}">我的发布</a>
+                    <a class="btn btn-ghost" th:href="@{/user/my-orders}">我的订单</a>
+                    <a class="btn btn-ghost" th:href="@{/favorites}">我的收藏</a>
+                    <a class="btn btn-ghost" th:href="@{/reviews}">我的评价</a>
+                    <a class="btn btn-ghost" th:href="@{/reports}">我的举报</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

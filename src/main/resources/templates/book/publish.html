@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${editMode} ? '编辑教材' : '发布教材')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container" style="max-width:880px;">
+
+        <div class="page-head">
+            <h2 th:text="${editMode} ? '编辑教材' : '发布二手教材'">发布教材</h2>
+            <div class="crumb">
+                <a th:href="@{/}">首页</a> /
+                <a th:href="@{/books}">教材广场</a> /
+                <span th:text="${editMode} ? '编辑教材' : '发布教材'">发布教材</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <form th:action="${editMode} ? @{/books/{id}/edit(id=${form.id})} : @{/books/publish}"
+                  method="post" th:object="${form}">
+                <input type="hidden" th:if="${editMode}" name="id" th:value="${form.id}">
+
+                <div class="section-title">基本信息</div>
+                <div class="form-row">
+                    <div class="form-group" style="flex:2;">
+                        <label class="form-label" for="title">书名 <span class="required">*</span></label>
+                        <input class="form-control" type="text" id="title" name="title" th:value="${form.title}" required>
+                        <div class="form-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">书名错误</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="categoryId">类别 <span class="required">*</span></label>
+                        <select class="form-control" id="categoryId" name="categoryId" required>
+                            <option value="">请选择</option>
+                            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                                    th:selected="${c.id == form.categoryId}">类别</option>
+                        </select>
+                        <div class="form-error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}">类别错误</div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group"><label class="form-label" for="author">作者</label><input class="form-control" type="text" id="author" name="author" th:value="${form.author}"></div>
+                    <div class="form-group"><label class="form-label" for="publisher">出版社</label><input class="form-control" type="text" id="publisher" name="publisher" th:value="${form.publisher}"></div>
+                    <div class="form-group"><label class="form-label" for="edition">版次</label><input class="form-control" type="text" id="edition" name="edition" th:value="${form.edition}"></div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group"><label class="form-label" for="isbn">ISBN</label><input class="form-control" type="text" id="isbn" name="isbn" th:value="${form.isbn}"></div>
+                    <div class="form-group"><label class="form-label" for="courseName">对应课程</label><input class="form-control" type="text" id="courseName" name="courseName" th:value="${form.courseName}"></div>
+                    <div class="form-group"><label class="form-label" for="college">所属学院</label><input class="form-control" type="text" id="college" name="college" th:value="${form.college}"></div>
+                </div>
+
+                <div class="section-title mt-24">价格与成色</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="price">售价（元） <span class="required">*</span></label>
+                        <input class="form-control" type="number" step="0.01" min="0" id="price" name="price" th:value="${form.price}" required>
+                        <div class="form-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}">售价错误</div>
+                    </div>
+                    <div class="form-group"><label class="form-label" for="originalPrice">原价（元）</label><input class="form-control" type="number" step="0.01" min="0" id="originalPrice" name="originalPrice" th:value="${form.originalPrice}"></div>
+                    <div class="form-group">
+                        <label class="form-label" for="conditionLevel">成色 <span class="required">*</span></label>
+                        <select class="form-control" id="conditionLevel" name="conditionLevel" required>
+                            <option value="">请选择</option>
+                            <option th:each="lv : ${T(com.campus.textbook.common.enums.ConditionLevel).values()}"
+                                    th:value="${lv.name()}" th:text="${lv.desc}"
+                                    th:selected="${lv.name() == form.conditionLevel}">成色</option>
+                        </select>
+                        <div class="form-error" th:if="${#fields.hasErrors('conditionLevel')}" th:errors="*{conditionLevel}">成色错误</div>
+                    </div>
+                    <div class="form-group"><label class="form-label" for="stock">库存 <span class="required">*</span></label><input class="form-control" type="number" min="1" id="stock" name="stock" th:value="${form.stock ?: 1}" required></div>
+                </div>
+                <div class="form-group"><label class="form-label" for="conditionDesc">成色补充说明</label><input class="form-control" type="text" id="conditionDesc" name="conditionDesc" th:value="${form.conditionDesc}" placeholder="如：封皮有轻微磨损，书页无涂画"></div>
+
+                <div class="section-title mt-24">交易信息</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="tradeMethod">交易方式 <span class="required">*</span></label>
+                        <select class="form-control" id="tradeMethod" name="tradeMethod" required>
+                            <option value="">请选择</option>
+                            <option value="PICKUP" th:selected="${form.tradeMethod == 'PICKUP'}">校内自取</option>
+                            <option value="EXPRESS" th:selected="${form.tradeMethod == 'EXPRESS'}">快递邮寄</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label class="form-label" for="tradePlace">交易地点</label><input class="form-control" type="text" id="tradePlace" name="tradePlace" th:value="${form.tradePlace}" placeholder="如：图书馆门口、宿舍楼下"></div>
+                    <div class="form-group"><label class="form-label" for="contact">联系方式</label><input class="form-control" type="text" id="contact" name="contact" th:value="${form.contact}" placeholder="手机号 / QQ / 微信"></div>
+                </div>
+
+                <div class="section-title mt-24">教材介绍</div>
+                <div class="form-group">
+                    <textarea class="form-control" name="description" rows="6" th:text="${form.description}"
+                              placeholder="简要描述教材使用情况、是否有笔记、是否全套等..."></textarea>
+                </div>
+
+                <div class="section-title mt-24">教材图片</div>
+                <div class="form-hint mb-8">支持 jpg、jpeg、png、gif、webp，单张 ≤2MB。首张图片将作为封面。</div>
+                <div class="flex gap-12" style="flex-wrap:wrap;" id="imgPreview"></div>
+                <div class="mt-8">
+                    <input type="file" id="imgFile" accept="image/*">
+                    <button class="btn btn-sm btn-ghost" type="button" onclick="uploadImg()">上传图片</button>
+                    <span id="uploadMsg" class="form-hint"></span>
+                </div>
+                <!-- 隐藏域：图片 URL 列表，由 JS 动态添加 -->
+                <div id="imgUrls"></div>
+
+                <div class="flex gap-12 mt-24">
+                    <button class="btn btn-accent" type="submit" th:text="${editMode} ? '保存并重新提交审核' : '发布教材（待审核）'">发布教材</button>
+                    <a class="btn btn-ghost" th:href="@{/books}">取消</a>
+                </div>
+                <div class="form-hint mt-8">提示：发布后需管理员审核通过方可在教材广场展示。</div>
+            </form>
+        </div>
+
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script>
+function uploadImg(){
+  var input = document.getElementById('imgFile');
+  if(!input.files || !input.files[0]){ alert('请选择图片'); return; }
+  var fd = new FormData();
+  fd.append('file', input.files[0]);
+  var msg = document.getElementById('uploadMsg');
+  msg.innerText = '上传中...';
+  fetch('/upload/image', {method:'POST', body:fd})
+    .then(r=>r.json()).then(res=>{
+      if(res.code === 200 && res.data && res.data.url){
+        addImg(res.data.url);
+        msg.innerText = '上传成功';
+        input.value = '';
+      }else{
+        msg.innerText = res.msg || '上传失败';
+      }
+    }).catch(e=>{ msg.innerText = '上传失败'; });
+}
+function addImg(url){
+  var preview = document.getElementById('imgPreview');
+  var box = document.createElement('div');
+  box.style.cssText='position:relative;width:120px;height:120px;border:1px solid var(--c-border);border-radius:6px;overflow:hidden;';
+  box.innerHTML = '<img src="'+url+'" style="width:100%;height:100%;object-fit:cover;"><button type="button" onclick="this.parentNode.remove();removeUrl(\''+url+'\');" style="position:absolute;right:4px;top:4px;background:rgba(0,0,0,.5);color:#fff;border:none;border-radius:50%;width:18px;height:18px;cursor:pointer;">×</button>';
+  preview.appendChild(box);
+  var urls = document.getElementById('imgUrls');
+  var inp = document.createElement('input');
+  inp.type='hidden'; inp.name='imageUrls'; inp.value=url;
+  urls.appendChild(inp);
+}
+function removeUrl(url){
+  var inputs = document.querySelectorAll('#imgUrls input[name="imageUrls"]');
+  inputs.forEach(function(i){ if(i.value===url){ i.remove(); }});
+}
+</script>
+
+</body>
+</html>

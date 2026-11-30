@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('我的收藏')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+        <div class="page-head">
+            <h2>我的收藏</h2>
+            <div class="crumb"><a th:href="@{/}">首页</a> / 我的收藏</div>
+        </div>
+
+        <div class="empty-state" th:if="${page.empty}">
+            还没有收藏任何教材，去<a th:href="@{/books}">教材广场</a>逛逛吧。
+        </div>
+
+        <div class="book-grid" th:unless="${page.empty}">
+            <div class="book-card" th:each="f : ${page.list}">
+                <a class="cover" th:href="@{/books/{id}(id=${f.textbookId})}">
+                    <img th:src="${f.coverUrl ?: '/img/book-placeholder.svg'}" th:alt="${f.title}">
+                </a>
+                <div class="body">
+                    <a class="title" th:href="@{/books/{id}(id=${f.textbookId})}" th:text="${f.title}">书名</a>
+                    <div class="meta">
+                        <span th:text="${f.conditionLevelDesc}">成色</span>
+                        · <span th:text="${f.sellerName}">卖家</span>
+                    </div>
+                    <div class="price">
+                        ¥<span th:text="${f.price}">0.00</span>
+                        <span class="origin" th:if="${f.originalPrice != null}"
+                              th:text="'¥' + ${f.originalPrice}">¥0</span>
+                    </div>
+                    <div class="foot">
+                        <span class="badge badge-success" th:if="${f.auditStatus == 'APPROVED' and f.stock > 0}">在售</span>
+                        <span class="badge badge-warning" th:if="${f.auditStatus == 'PENDING'}">待审核</span>
+                        <span class="badge badge-mute" th:if="${f.auditStatus == 'REJECTED' or f.auditStatus == 'OFF_SHELF' or f.stock <= 0}">已下架 / 缺货</span>
+                        <form class="inline-form" th:action="@{/favorites/{id}/remove(id=${f.textbookId})}" method="post">
+                            <button class="btn btn-sm btn-ghost" type="submit">取消收藏</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:replace="~{common/_pagination :: pagination(${page}, ${baseUrl})}"></div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

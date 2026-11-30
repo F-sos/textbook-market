@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<!--
+  公共布局片段。用法：
+    <head th:replace="~{fragments/layout :: head('页面标题')}"></head>
+    <div th:replace="~{fragments/layout :: navbar}"></div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div th:replace="~{fragments/layout :: footer}"></div>
+-->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' - 校园二手教材交易系统'">校园二手教材交易系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<!-- ================= 顶部导航 ================= -->
+<nav class="navbar" th:fragment="navbar">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">校园二手教材交易系统</a>
+
+        <ul class="nav-menu">
+            <li><a th:href="@{/}" th:classappend="${current == 'index'} ? 'active'">首页</a></li>
+            <li><a th:href="@{/books}" th:classappend="${current == 'books'} ? 'active'">教材广场</a></li>
+            <li><a th:href="@{/books/publish}" th:classappend="${current == 'publish'} ? 'active'">发布教材</a></li>
+            <li><a th:href="@{/books/my}" th:classappend="${current == 'mybooks'} ? 'active'">我的发布</a></li>
+            <li><a th:href="@{/orders}" th:classappend="${current == 'orders'} ? 'active'">我的订单</a></li>
+            <li><a th:href="@{/favorites}" th:classappend="${current == 'favorites'} ? 'active'">我的收藏</a></li>
+            <li><a th:href="@{/reviews}" th:classappend="${current == 'reviews'} ? 'active'">我的评价</a></li>
+            <li>
+                <a th:href="@{/messages}" th:classappend="${current == 'messages'} ? 'active'">
+                    消息<span class="nav-badge" th:if="${unreadCount > 0}" th:text="${unreadCount}">0</span>
+                </a>
+            </li>
+            <li th:if="${session.user != null and session.user.role == 'ADMIN'}">
+                <a th:href="@{/admin}" th:classappend="${current == 'admin'} ? 'active'">管理后台</a>
+            </li>
+        </ul>
+
+        <form class="nav-search" th:action="@{/books}" method="get">
+            <input type="text" name="keyword" placeholder="搜索书名 / ISBN / 课程" th:value="${keyword}">
+            <button type="submit">搜索</button>
+        </form>
+
+        <div class="nav-user">
+            <th:block th:if="${session.user != null}">
+                <a th:href="@{/user/profile}" th:text="${session.user.realName}">用户</a>
+                <a th:href="@{/auth/logout}">退出</a>
+            </th:block>
+            <th:block th:if="${session.user == null}">
+                <a th:href="@{/login}">登录</a>
+                <a th:href="@{/register}">注册</a>
+            </th:block>
+        </div>
+    </div>
+</nav>
+
+<!-- ================= 一次性提示 ================= -->
+<div th:fragment="flash" th:if="${flashMessage != null}" class="alert alert-warning">
+    <span th:text="${flashMessage}">提示信息</span>
+</div>
+
+<!-- ================= 底部 ================= -->
+<footer class="footer" th:fragment="footer">
+    <div class="container">
+        <div class="links">
+            <a th:href="@{/}">首页</a>
+            <a th:href="@{/books}">教材广场</a>
+            <a th:href="@{/books/publish}">发布教材</a>
+            <a th:href="@{/login}">登录</a>
+        </div>
+        <div>校园二手教材交易系统 · Spring Boot 3 + Thymeleaf + MyBatis-Plus + MySQL 8</div>
+    </div>
+</footer>
+
+</body>
+</html>

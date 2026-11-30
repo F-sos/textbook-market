@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('出错了')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="main">
+    <div class="container">
+        <div class="card" style="text-align:center;padding:48px 24px;">
+            <div style="font-size:56px;font-weight:700;color:#c0392b;" th:text="${status} ?: 500">500</div>
+            <h3 style="margin:12px 0 8px;" th:text="${message} ?: '服务器开小差了，请稍后重试'">出错了</h3>
+            <p class="muted" style="margin-bottom:24px;">如果问题持续存在，请联系管理员。</p>
+            <a class="btn" th:href="@{/}">返回首页</a>
+            <a class="btn btn-ghost" href="javascript:history.back()">返回上一页</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('确认下单')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+        <div class="page-head">
+            <h2>确认下单</h2>
+            <div class="crumb">
+                <a th:href="@{/}">首页</a> /
+                <a th:href="@{/books}">教材广场</a> /
+                <a th:href="@{/books/{id}(id=${detail.textbook.id})}" th:text="${detail.textbook.title}">教材</a>
+            </div>
+        </div>
+
+        <div class="detail-wrap">
+            <div class="detail-main">
+                <div class="card">
+                    <div class="section-title">订单信息</div>
+                    <form th:action="@{/orders}" method="post" th:object="${form}">
+                        <input type="hidden" th:field="*{textbookId}">
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="quantity">购买数量<span class="required">*</span></label>
+                                <input class="form-control" type="number" id="quantity" min="1" max="5"
+                                       th:field="*{quantity}" th:attr="data-price=${detail.textbook.price}">
+                                <div class="form-hint">库存 <span th:text="${detail.textbook.stock}">0</span> 本，单笔最多 5 本</div>
+                                <div class="form-error" th:if="${#fields.hasErrors('quantity')}" th:errors="*{quantity}"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">交易方式<span class="required">*</span></label>
+                                <div class="flex gap-16" style="padding-top:8px;">
+                                    <label class="form-check">
+                                        <input type="radio" th:field="*{tradeMethod}" value="PICKUP"> 校内自取
+                                    </label>
+                                    <label class="form-check">
+                                        <input type="radio" th:field="*{tradeMethod}" value="EXPRESS"> 快递邮寄
+                                    </label>
+                                </div>
+                                <div class="form-error" th:if="${#fields.hasErrors('tradeMethod')}" th:errors="*{tradeMethod}"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label" for="receiverName">收货人 / 取货人<span class="required">*</span></label>
+                                <input class="form-control" type="text" id="receiverName" th:field="*{receiverName}">
+                                <div class="form-error" th:if="${#fields.hasErrors('receiverName')}" th:errors="*{receiverName}"></div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="receiverPhone">联系电话<span class="required">*</span></label>
+                                <input class="form-control" type="text" id="receiverPhone" th:field="*{receiverPhone}">
+                                <div class="form-error" th:if="${#fields.hasErrors('receiverPhone')}" th:errors="*{receiverPhone}"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="address">收货地址 / 约定地点</label>
+                            <input class="form-control" type="text" id="address" th:field="*{address}"
+                                   placeholder="邮寄交易请填写地址，自取可填写约定地点">
+                            <div class="form-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="remark">备注</label>
+                            <textarea class="form-control" id="remark" rows="3" th:field="*{remark}"
+                                      placeholder="可以告诉卖家方便交易的时间"></textarea>
+                            <div class="form-error" th:if="${#fields.hasErrors('remark')}" th:errors="*{remark}"></div>
+                        </div>
+
+                        <div class="flex-between mt-16">
+                            <div>
+                                <span class="text-sub">应付金额</span>
+                                <span style="font-size:24px;font-weight:700;color:var(--c-danger);margin-left:8px;">
+                                    ¥<span id="totalAmount" th:text="${detail.textbook.price}">0.00</span>
+                                </span>
+                            </div>
+                            <div class="flex gap-12">
+                                <a class="btn btn-ghost" th:href="@{/books/{id}(id=${detail.textbook.id})}">返回</a>
+                                <button class="btn btn-accent btn-lg" type="submit">提交订单</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="detail-side">
+                <div class="card">
+                    <div class="section-title">教材信息</div>
+                    <img th:src="${detail.textbook.coverUrl ?: '/img/book-placeholder.svg'}"
+                         th:alt="${detail.textbook.title}" style="width:100%;height:160px;object-fit:cover;border-radius:6px;">
+                    <div style="font-weight:600;margin-top:10px;" th:text="${detail.textbook.title}">书名</div>
+                    <div class="text-sub" style="font-size:12px;margin-top:4px;"
+                         th:text="${detail.textbook.publisher + ' · ' + detail.textbook.edition}">出版社</div>
+                    <div class="kv mt-8">
+                        <span class="k">卖家</span>
+                        <span class="v" th:text="${detail.seller?.realName}">卖家</span>
+                    </div>
+                    <div class="kv">
+                        <span class="k">成色</span>
+                        <span class="v" th:text="${detail.textbook.conditionLevel}">成色</span>
+                    </div>
+                    <div class="kv">
+                        <span class="k">单价</span>
+                        <span class="v" th:text="'¥' + ${detail.textbook.price}">¥0</span>
+                    </div>
+                    <div class="kv">
+                        <span class="k">库存</span>
+                        <span class="v" th:text="${detail.textbook.stock} + ' 本'">0 本</span>
+                    </div>
+                    <div class="alert alert-info mt-16" style="font-size:12px;">
+                        下单后库存将被锁定，卖家拒绝或订单取消后自动释放。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script th:inline="javascript">
+    const qtyInput = document.getElementById('quantity');
+    const price = parseFloat(qtyInput.dataset.price || '0');
+    const totalEl = document.getElementById('totalAmount');
+    function refreshTotal() {
+        const qty = Math.max(1, parseInt(qtyInput.value || '1', 10));
+        totalEl.textContent = (price * qty).toFixed(2);
+    }
+    qtyInput.addEventListener('input', refreshTotal);
+    refreshTotal();
+</script>
+
+</body>
+</html>

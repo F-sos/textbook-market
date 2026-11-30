@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('无访问权限')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="main">
+    <div class="container">
+        <div class="card" style="text-align:center;padding:48px 24px;">
+            <div style="font-size:56px;font-weight:700;color:#e67e22;">403</div>
+            <h3 style="margin:12px 0 8px;">无访问权限</h3>
+            <p class="muted" style="margin-bottom:24px;">该页面仅管理员可访问，请使用管理员账号登录。</p>
+            <a class="btn" th:href="@{/}">返回首页</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

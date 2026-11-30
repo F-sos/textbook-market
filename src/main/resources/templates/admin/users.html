@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('用户管理')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+        <div class="page-head">
+            <h2>用户管理</h2>
+            <div class="crumb"><a th:href="@{/}">首页</a> / <a th:href="@{/admin}">管理后台</a> / 用户管理</div>
+        </div>
+
+        <div th:replace="~{fragments/admin :: nav(${adminTab})}"></div>
+
+        <div class="card">
+            <form class="filter-bar" method="get" th:action="@{/admin/users}">
+                <div class="form-group" style="min-width:220px;">
+                    <label class="form-label">关键词</label>
+                    <input class="form-control" type="text" name="keyword" th:value="${keyword}"
+                           placeholder="账号 / 姓名 / 学号 / 学院">
+                </div>
+                <div class="form-group" style="min-width:120px;">
+                    <label class="form-label">角色</label>
+                    <select class="form-control" name="role">
+                        <option value="">全部</option>
+                        <option value="STUDENT" th:selected="${role == 'STUDENT'}">学生</option>
+                        <option value="ADMIN" th:selected="${role == 'ADMIN'}">管理员</option>
+                    </select>
+                </div>
+                <div class="form-group" style="min-width:120px;">
+                    <label class="form-label">状态</label>
+                    <select class="form-control" name="status">
+                        <option value="">全部</option>
+                        <option value="ACTIVE" th:selected="${status == 'ACTIVE'}">正常</option>
+                        <option value="BANNED" th:selected="${status == 'BANNED'}">已封禁</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button class="btn" type="submit">查询</button>
+                </div>
+            </form>
+
+            <div class="empty-state" th:if="${page.empty}">没有符合条件的用户</div>
+
+            <div class="table-wrap" th:unless="${page.empty}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>账号</th>
+                        <th>姓名 / 学号</th>
+                        <th>学院</th>
+                        <th>角色</th>
+                        <th>状态</th>
+                        <th>信用分</th>
+                        <th>注册时间</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${page.list}">
+                        <td th:text="${u.username}">账号</td>
+                        <td>
+                            <div th:text="${u.realName}">姓名</div>
+                            <div class="text-mute" style="font-size:12px;" th:text="${u.studentNo}">学号</div>
+                        </td>
+                        <td th:text="${u.college ?: '—'}">学院</td>
+                        <td>
+                            <span class="badge" th:if="${u.role == 'ADMIN'}">管理员</span>
+                            <span class="badge badge-mute" th:if="${u.role == 'STUDENT'}">学生</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-success" th:if="${u.status == 'ACTIVE'}">正常</span>
+                            <span class="badge badge-danger" th:if="${u.status == 'BANNED'}">已封禁</span>
+                        </td>
+                        <td th:text="${u.creditScore}">0</td>
+                        <td class="text-sub" style="font-size:12px;"
+                            th:text="${#temporals.format(u.createdAt, 'yyyy-MM-dd')}">时间</td>
+                        <td class="col-actions">
+                            <th:block th:if="${u.role != 'ADMIN'}">
+                                <form class="inline-form" th:if="${u.status == 'ACTIVE'}"
+                                      th:action="@{/admin/users/{id}/status(id=${u.id})}" method="post"
+                                      onsubmit="return confirm('确认封禁该用户？');">
+                                    <input type="hidden" name="status" value="BANNED">
+                                    <button class="btn btn-sm btn-danger" type="submit">封禁</button>
+                                </form>
+                                <form class="inline-form" th:if="${u.status == 'BANNED'}"
+                                      th:action="@{/admin/users/{id}/status(id=${u.id})}" method="post">
+                                    <input type="hidden" name="status" value="ACTIVE">
+                                    <button class="btn btn-sm btn-accent" type="submit">解封</button>
+                                </form>
+                                <details style="display:inline-block;">
+                                    <summary class="btn btn-sm btn-ghost" style="display:inline-block;cursor:pointer;">重置密码</summary>
+                                    <form class="flex gap-8 mt-8" th:action="@{/admin/users/{id}/reset-password(id=${u.id})}" method="post">
+                                        <input class="form-control" type="text" name="password" placeholder="留空则重置为 123456">
+                                        <button class="btn btn-sm btn-warning" type="submit">确认</button>
+                                    </form>
+                                </details>
+                            </th:block>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:replace="~{common/_pagination :: pagination(${page}, ${baseUrl})}"></div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

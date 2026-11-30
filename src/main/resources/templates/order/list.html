@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('我的订单')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+        <div class="page-head">
+            <h2>我的订单</h2>
+            <div class="crumb"><a th:href="@{/}">首页</a> / 我的订单</div>
+        </div>
+
+        <div class="tabs">
+            <a th:href="@{/orders}" th:classappend="${role == 'all'} ? 'active'">全部</a>
+            <a th:href="@{/orders(role='buyer')}" th:classappend="${role == 'buyer'} ? 'active'">我买到的</a>
+            <a th:href="@{/orders(role='seller')}" th:classappend="${role == 'seller'} ? 'active'">我卖出的</a>
+        </div>
+
+        <div class="card">
+            <form class="filter-bar" method="get" th:action="@{/orders}">
+                <input type="hidden" name="role" th:value="${role}">
+                <div class="form-group" style="min-width:180px;">
+                    <label class="form-label">订单状态</label>
+                    <select class="form-control" name="status">
+                        <option value="">全部状态</option>
+                        <option th:each="s : ${statuses}" th:value="${s.name()}"
+                                th:text="${s.desc}" th:selected="${status == s.name()}">状态</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button class="btn" type="submit">筛选</button>
+                </div>
+            </form>
+
+            <div class="empty-state" th:if="${page.empty}">
+                暂无订单，去<a th:href="@{/books}">教材广场</a>看看吧。
+            </div>
+
+            <div class="table-wrap" th:unless="${page.empty}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>教材</th>
+                        <th>订单号</th>
+                        <th>数量 / 金额</th>
+                        <th>对方</th>
+                        <th>状态</th>
+                        <th>下单时间</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="o : ${page.list}">
+                        <td>
+                            <div class="flex gap-8" style="align-items:center;">
+                                <img class="cover-thumb cover-thumb-sm"
+                                     th:src="${o.textbookCover ?: '/img/book-placeholder.svg'}" alt="封面">
+                                <a th:href="@{/orders/{no}(no=${o.orderNo})}" th:text="${o.textbookTitle}">教材</a>
+                            </div>
+                        </td>
+                        <td style="font-size:12px;" th:text="${o.orderNo}">订单号</td>
+                        <td>
+                            <div th:text="'× ' + ${o.quantity}">×1</div>
+                            <div style="color:var(--c-danger);font-weight:600;" th:text="'¥' + ${o.totalAmount}">¥0</div>
+                        </td>
+                        <td>
+                            <div th:if="${session.user.id == o.buyerId}">
+                                <span class="badge badge-mute">卖家</span>
+                                <span th:text="${o.sellerName}">卖家</span>
+                            </div>
+                            <div th:if="${session.user.id == o.sellerId}">
+                                <span class="badge badge-mute">买家</span>
+                                <span th:text="${o.buyerName}">买家</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${o.status == 'COMPLETED' ? 'badge-success' : (o.status == 'CANCELLED' or o.status == 'REJECTED' or o.status == 'REFUNDED' ? 'badge-mute' : (o.status == 'REFUNDING' ? 'badge-danger' : 'badge-warning'))}"
+                                  th:text="${o.statusDesc}">状态</span>
+                            <div class="text-mute" style="font-size:11px;margin-top:3px;"
+                                 th:if="${o.reviewed}" th:text="'已评价'">已评价</div>
+                        </td>
+                        <td class="text-sub" style="font-size:12px;"
+                            th:text="${#temporals.format(o.createdAt, 'yyyy-MM-dd HH:mm')}">时间</td>
+                        <td class="col-actions">
+                            <a class="btn btn-sm btn-ghost" th:href="@{/orders/{no}(no=${o.orderNo})}">详情</a>
+                            <a class="btn btn-sm btn-accent"
+                               th:if="${o.status == 'COMPLETED' and !o.reviewed}"
+                               th:href="@{/reviews/new(orderId=${o.id})}">评价</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:replace="~{common/_pagination :: pagination(${page}, ${baseUrl})}"></div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

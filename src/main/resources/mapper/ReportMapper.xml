@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.textbook.mapper.ReportMapper">
+
+    <sql id="reportColumns">
+        r.id,
+        r.reporter_id,
+        r.target_type,
+        r.target_id,
+        r.reason,
+        r.content,
+        r.status,
+        r.handler_id,
+        r.handle_remark,
+        r.created_at,
+        r.handled_at,
+        u.real_name AS reporter_name,
+        h.real_name AS handler_name,
+        CASE r.target_type
+            WHEN 'TEXTBOOK' THEN (SELECT t.title FROM textbook t WHERE t.id = r.target_id)
+            WHEN 'USER' THEN (SELECT us.real_name FROM user us WHERE us.id = r.target_id)
+            WHEN 'REVIEW' THEN (SELECT LEFT(rv.content, 40) FROM review rv WHERE rv.id = r.target_id)
+            ELSE NULL
+        END AS target_title
+    </sql>
+
+    <sql id="reportJoins">
+        FROM report r
+        LEFT JOIN user u ON u.id = r.reporter_id
+        LEFT JOIN user h ON h.id = r.handler_id
+    </sql>
+
+    <select id="pageByReporter" resultType="com.campus.textbook.vo.ReportVO">
+        SELECT <include refid="reportColumns"/>
+        <include refid="reportJoins"/>
+        WHERE r.reporter_id = #{reporterId}
+          AND r.is_deleted = 0
+        ORDER BY r.created_at DESC, r.id DESC
+    </select>
+
+    <select id="pageAll" resultType="com.campus.textbook.vo.ReportVO">
+        SELECT <include refid="reportColumns"/>
+        <include refid="reportJoins"/>
+        <where>
+            r.is_deleted = 0
+            <if test="status != null and status != ''">
+                AND r.status = #{status}
+            </if>
+        </where>
+        ORDER BY r.status ASC, r.created_at DESC, r.id DESC
+    </select>
+
+</mapper>

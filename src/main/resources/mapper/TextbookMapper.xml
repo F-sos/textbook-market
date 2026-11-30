@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.textbook.mapper.TextbookMapper">
+
+    <!-- 列表/推荐公共字段 -->
+    <sql id="listColumns">
+        t.id, t.title, t.cover_url, t.price, t.original_price, t.condition_level, t.edition,
+        t.publisher, t.college, t.course_name, t.trade_method, t.stock, t.sales, t.view_count,
+        t.audit_status, t.created_at,
+        u.real_name AS seller_name,
+        c.name       AS category_name,
+        (SELECT IFNULL(AVG(r.rating), 0) FROM review r
+          WHERE r.textbook_id = t.id AND r.is_deleted = 0) AS avg_rating,
+        (SELECT COUNT(*) FROM review r
+          WHERE r.textbook_id = t.id AND r.is_deleted = 0) AS review_count
+    </sql>
+
+    <!-- 列表筛选条件 -->
+    <sql id="listWhere">
+        <where>
+            t.is_deleted = 0
+            <if test="q.auditStatus != null and q.auditStatus != ''">
+                AND t.audit_status = #{q.auditStatus}
+            </if>
+            <if test="q.sellerId != null">
+                AND t.seller_id = #{q.sellerId}
+            </if>
+            <if test="q.categoryId != null">
+                AND t.category_id = #{q.categoryId}
+            </if>
+            <if test="q.college != null and q.college != ''">
+                AND t.college = #{q.college}
+            </if>
+            <if test="q.courseName != null and q.courseName != ''">
+                AND t.course_name LIKE CONCAT('%', #{q.courseName}, '%')
+            </if>
+            <if test="q.minPrice != null">
+                AND t.price &gt;= #{q.minPrice}
+            </if>
+            <if test="q.maxPrice != null">
+                AND t.price &lt;= #{q.maxPrice}
+            </if>
+            <if test="q.conditionLevel != null and q.conditionLevel != ''">
+                AND t.condition_level = #{q.conditionLevel}
+            </if>
+            <if test="q.tradeMethod != null and q.tradeMethod != ''">
+                AND t.trade_method = #{q.tradeMethod}
+            </if>
+            <if test="q.keyword != null and q.keyword != ''">
+                AND (t.title LIKE CONCAT('%', #{q.keywordTrimmed}, '%')
+                  OR t.isbn LIKE CONCAT('%', #{q.keywordTrimmed}, '%')
+                  OR t.author LIKE CONCAT('%', #{q.keywordTrimmed}, '%')
+                  OR t.course_name LIKE CONCAT('%', #{q.keywordTrimmed}, '%')
+                  OR t.publisher LIKE CONCAT('%', #{q.keywordTrimmed}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <!-- 教材分页查询 -->
+    <select id="pageQuery" resultType="com.campus.textbook.vo.TextbookListVO">
+        SELECT <include refid="listColumns"/>
+        FROM textbook t
+        LEFT JOIN user u ON u.id = t.seller_id
+        LEFT JOIN category c ON c.id = t.category_id
+        <include refid="listWhere"/>
+        <choose>
+            <when test="q.sort == 'price_asc'">ORDER BY t.price ASC, t.id DESC</when>
+            <when test="q.sort == 'price_desc'">ORDER BY t.price DESC, t.id DESC</when>
+            <when test="q.sort == 'sales'">ORDER BY t.sales DESC, t.id DESC</when>
+            <when test="q.sort == 'rating'">ORDER BY avg_rating DESC, t.sales DESC, t.id DESC</when>
+            <when test="q.sort == 'hot'">ORDER BY t.view_count DESC, t.id DESC</when>
+            <otherwise>ORDER BY t.created_at DESC, t.id DESC</otherwise>
+        </choose>
+    </select>
+
+    <!-- 相关推荐：同类别，排除自身 -->
+    <select id="listRelated" resultType="com.campus.textbook.vo.TextbookListVO">
+        SELECT <include refid="listColumns"/>
+        FROM textbook t
+        LEFT JOIN user u ON u.id = t.seller_id
+        LEFT JOIN category c ON c.id = t.category_id
+        WHERE t.is_deleted = 0
+          AND t.audit_status = 'APPROVED'
+          AND t.category_id = #{categoryId}
+          AND t.id != #{excludeId}
+        ORDER BY t.sales DESC, t.created_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 浏览量 +1 -->
+    <update id="incrementView">
+        UPDATE textbook
+        SET view_count = view_count + 1
+        WHERE id = #{id}
+          AND is_deleted = 0
+    </update>
+
+    <!-- 某卖家的教材数量 -->
+    <select id="countBySeller" resultType="int">
+        SELECT COUNT(*)
+        FROM textbook
+        WHERE seller_id = #{sellerId}
+          AND is_deleted = 0
+    </select>
+
+    <select id="listLatest" resultType="com.campus.textbook.vo.TextbookListVO">
+        SELECT <include refid="listColumns"/>
+        FROM textbook t
+        LEFT JOIN user u ON u.id = t.seller_id
+        LEFT JOIN category c ON c.id = t.category_id
+        WHERE t.is_deleted = 0
+          AND t.audit_status = 'APPROVED'
+        ORDER BY t.created_at DESC, t.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="listHot" resultType="com.campus.textbook.vo.TextbookListVO">
+        SELECT <include refid="listColumns"/>
+        FROM textbook t
+        LEFT JOIN user u ON u.id = t.seller_id
+        LEFT JOIN category c ON c.id = t.category_id
+        WHERE t.is_deleted = 0
+          AND t.audit_status = 'APPROVED'
+        ORDER BY t.sales DESC, t.view_count DESC, t.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="countByAuditStatus" resultType="long">
+        SELECT COUNT(*)
+        FROM textbook
+        WHERE is_deleted = 0
+        <if test="auditStatus != null and auditStatus != ''">
+            AND audit_status = #{auditStatus}
+        </if>
+    </select>
+
+</mapper>

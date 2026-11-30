@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.textbook.mapper.ReviewMapper">
+
+    <!-- 平均分 -->
+    <select id="avgByTextbook" resultType="java.math.BigDecimal">
+        SELECT IFNULL(AVG(rating), 0)
+        FROM review
+        WHERE textbook_id = #{textbookId}
+          AND is_deleted = 0
+    </select>
+
+    <!-- 评价条数 -->
+    <select id="countByTextbook" resultType="int">
+        SELECT COUNT(*)
+        FROM review
+        WHERE textbook_id = #{textbookId}
+          AND is_deleted = 0
+    </select>
+
+    <!-- 评价列表：联表带出评价人与教材名 -->
+    <select id="listByTextbook" resultType="com.campus.textbook.vo.ReviewVO">
+        SELECT r.id,
+               r.order_id,
+               r.textbook_id,
+               r.reviewer_id,
+               r.reviewee_id,
+               r.rating,
+               r.content,
+               r.is_anonymous,
+               r.created_at,
+               IF(r.is_anonymous = 1, '匿名用户', u.real_name) AS reviewer_name,
+               u.avatar AS reviewer_avatar,
+               t.title   AS textbook_title
+        FROM review r
+        LEFT JOIN user u ON u.id = r.reviewer_id
+        LEFT JOIN textbook t ON t.id = r.textbook_id
+        WHERE r.textbook_id = #{textbookId}
+          AND r.is_deleted = 0
+        ORDER BY r.created_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <sql id="reviewViewColumns">
+        r.id,
+        r.order_id,
+        r.textbook_id,
+        r.reviewer_id,
+        r.reviewee_id,
+        r.rating,
+        r.content,
+        r.is_anonymous,
+        r.created_at,
+        IF(r.is_anonymous = 1, '匿名用户', u.real_name) AS reviewer_name,
+        u.avatar AS reviewer_avatar,
+        t.title AS textbook_title,
+        e.real_name AS reviewee_name
+    </sql>
+
+    <select id="pageByReviewer" resultType="com.campus.textbook.vo.ReviewVO">
+        SELECT <include refid="reviewViewColumns"/>
+        FROM review r
+        LEFT JOIN user u ON u.id = r.reviewer_id
+        LEFT JOIN user e ON e.id = r.reviewee_id
+        LEFT JOIN textbook t ON t.id = r.textbook_id
+        WHERE r.reviewer_id = #{userId}
+          AND r.is_deleted = 0
+        ORDER BY r.created_at DESC, r.id DESC
+    </select>
+
+    <select id="pageByReviewee" resultType="com.campus.textbook.vo.ReviewVO">
+        SELECT <include refid="reviewViewColumns"/>
+        FROM review r
+        LEFT JOIN user u ON u.id = r.reviewer_id
+        LEFT JOIN user e ON e.id = r.reviewee_id
+        LEFT JOIN textbook t ON t.id = r.textbook_id
+        WHERE r.reviewee_id = #{userId}
+          AND r.is_deleted = 0
+        ORDER BY r.created_at DESC, r.id DESC
+    </select>
+
+    <select id="pageAll" resultType="com.campus.textbook.vo.ReviewVO">
+        SELECT <include refid="reviewViewColumns"/>
+        FROM review r
+        LEFT JOIN user u ON u.id = r.reviewer_id
+        LEFT JOIN user e ON e.id = r.reviewee_id
+        LEFT JOIN textbook t ON t.id = r.textbook_id
+        <where>
+            r.is_deleted = 0
+            <if test="keyword != null and keyword != ''">
+                AND (t.title LIKE CONCAT('%', #{keyword}, '%')
+                  OR r.content LIKE CONCAT('%', #{keyword}, '%')
+                  OR u.real_name LIKE CONCAT('%', #{keyword}, '%')
+                  OR e.real_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY r.created_at DESC, r.id DESC
+    </select>
+
+    <select id="selectByOrderAndReviewer" resultType="com.campus.textbook.entity.Review">
+        SELECT *
+        FROM review
+        WHERE order_id = #{orderId}
+          AND reviewer_id = #{reviewerId}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <update id="logicalDelete">
+        UPDATE review
+        SET is_deleted = 1
+        WHERE id = #{id}
+    </update>
+
+    <select id="avgByReviewee" resultType="java.math.BigDecimal">
+        SELECT IFNULL(AVG(rating), 0)
+        FROM review
+        WHERE reviewee_id = #{userId}
+          AND is_deleted = 0
+    </select>
+
+    <!-- 一单一评校验 -->
+    <select id="existsByOrderAndReviewer" resultType="int">
+        SELECT COUNT(*)
+        FROM review
+        WHERE order_id = #{orderId}
+          AND reviewer_id = #{reviewerId}
+          AND is_deleted = 0
+    </select>
+
+</mapper>

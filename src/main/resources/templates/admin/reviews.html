@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('评价管理')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+        <div class="page-head">
+            <h2>评价管理</h2>
+            <div class="crumb"><a th:href="@{/}">首页</a> / <a th:href="@{/admin}">管理后台</a> / 评价管理</div>
+        </div>
+
+        <div th:replace="~{fragments/admin :: nav(${adminTab})}"></div>
+
+        <div class="card">
+            <form class="filter-bar" method="get" th:action="@{/admin/reviews}">
+                <div class="form-group" style="min-width:260px;">
+                    <label class="form-label">关键词</label>
+                    <input class="form-control" type="text" name="keyword" th:value="${keyword}"
+                           placeholder="教材 / 评价内容 / 评价人 / 被评价人">
+                </div>
+                <div class="form-group">
+                    <button class="btn" type="submit">查询</button>
+                </div>
+            </form>
+
+            <div class="empty-state" th:if="${page.empty}">没有符合条件的评价</div>
+
+            <div class="table-wrap" th:unless="${page.empty}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>教材</th>
+                        <th>评价人 → 被评价人</th>
+                        <th>评分</th>
+                        <th>内容</th>
+                        <th>时间</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${page.list}">
+                        <td>
+                            <a th:href="@{/books/{id}(id=${r.textbookId})}" target="_blank"
+                               th:text="${r.textbookTitle}">教材</a>
+                        </td>
+                        <td>
+                            <span th:text="${r.reviewerName}">评价人</span>
+                            <span class="text-mute"> → </span>
+                            <span th:text="${r.revieweeName}">被评价人</span>
+                            <div class="text-mute" style="font-size:11px;"
+                                 th:if="${r.isAnonymous == 1}">匿名展示</div>
+                        </td>
+                        <td>
+                            <span class="stars">
+                                <span th:each="i : ${#numbers.sequence(1,5)}"
+                                      th:classappend="${i <= r.rating} ? '' : 'off'">★</span>
+                            </span>
+                        </td>
+                        <td class="text-sub" style="max-width:320px;" th:text="${r.content ?: '（无文字）'}">内容</td>
+                        <td class="text-sub" style="font-size:12px;"
+                            th:text="${#temporals.format(r.createdAt, 'yyyy-MM-dd HH:mm')}">时间</td>
+                        <td>
+                            <form th:action="@{/admin/reviews/{id}/delete(id=${r.id})}" method="post"
+                                  onsubmit="return confirm('确认删除该评价？删除后将重新计算被评价人的信用分。');">
+                                <button class="btn btn-sm btn-danger" type="submit">删除</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:replace="~{common/_pagination :: pagination(${page}, ${baseUrl})}"></div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

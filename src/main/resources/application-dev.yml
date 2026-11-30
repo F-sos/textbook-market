@@ -1,0 +1,13 @@
+# 开发环境配置（覆盖 application.yml）
+# 启动方式：mvn spring-boot:run -Dspring-boot.run.profiles=dev
+# 或 java -jar target/textbook-market.jar --spring.profiles.active=dev
+
+logging:
+  level:
+    com.campus.textbook: debug
+    com.baomidou.mybatisplus: debug
+    org.springframework.jdbc.core: debug
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

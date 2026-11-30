@@ -1,0 +1,89 @@
+server:
+  port: 8080
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+    session:
+      # 只用 Cookie 跟踪会话，禁止 URL 重写（否则 Tomcat 会给重定向地址追加 ;jsessionid=，
+      # 而 Spring 6 已移除对该后缀的解析，导致重定向后 404）
+      tracking-modes: cookie
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+  tomcat:
+    uri-encoding: UTF-8
+
+spring:
+  application:
+    name: textbook-market
+
+  # ---------------- 数据源 ----------------
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/textbook_market?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&allowMultiQueries=true
+    username: root
+    password: 6666
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 30000
+      pool-name: TextbookMarketHikariPool
+
+  # ---------------- 模板引擎 ----------------
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    cache: false
+
+  # ---------------- 文件上传 ----------------
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 2MB
+      max-request-size: 10MB
+
+  # ---------------- 静态资源 ----------------
+  web:
+    resources:
+      static-locations: classpath:/static/
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+# ---------------- MyBatis-Plus ----------------
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.campus.textbook.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-field: isDeleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# ---------------- 文件存储（自定义配置） ----------------
+file:
+  storage:
+    # 图片物理存放目录（相对项目根目录）
+    dir: ./uploads
+    # 对外访问 URL 前缀
+    url-prefix: /uploads
+    # 允许的扩展名
+    allowed-types: jpg,jpeg,png,gif,webp
+    # 单文件最大字节数 2MB
+    max-size: 2097152
+
+logging:
+  level:
+    com.campus.textbook: debug
+    org.springframework.web: info

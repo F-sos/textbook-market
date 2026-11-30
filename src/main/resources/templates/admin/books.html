@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('教材审核')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+        <div class="page-head">
+            <h2>教材审核</h2>
+            <div class="crumb"><a th:href="@{/}">首页</a> / <a th:href="@{/admin}">管理后台</a> / 教材审核</div>
+        </div>
+
+        <div th:replace="~{fragments/admin :: nav(${adminTab})}"></div>
+
+        <div class="card">
+            <form class="filter-bar" method="get" th:action="@{/admin/books}">
+                <div class="form-group" style="min-width:240px;">
+                    <label class="form-label">关键词</label>
+                    <input class="form-control" type="text" name="keyword" th:value="${query.keyword}"
+                           placeholder="书名 / ISBN / 作者 / 课程">
+                </div>
+                <div class="form-group" style="min-width:160px;">
+                    <label class="form-label">审核状态</label>
+                    <select class="form-control" name="auditStatus">
+                        <option value="">全部</option>
+                        <option value="PENDING" th:selected="${query.auditStatus == 'PENDING'}">待审核</option>
+                        <option value="APPROVED" th:selected="${query.auditStatus == 'APPROVED'}">已通过</option>
+                        <option value="REJECTED" th:selected="${query.auditStatus == 'REJECTED'}">已驳回</option>
+                        <option value="OFF_SHELF" th:selected="${query.auditStatus == 'OFF_SHELF'}">已下架</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button class="btn" type="submit">查询</button>
+                </div>
+            </form>
+
+            <div class="empty-state" th:if="${page.empty}">没有符合条件的教材</div>
+
+            <div class="table-wrap" th:unless="${page.empty}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>教材</th>
+                        <th>卖家 / 学院</th>
+                        <th>价格 / 库存</th>
+                        <th>成色</th>
+                        <th>状态</th>
+                        <th>提交时间</th>
+                        <th>操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${page.list}">
+                        <td>
+                            <div class="flex gap-8" style="align-items:center;">
+                                <img class="cover-thumb cover-thumb-sm" th:src="${b.coverUrl ?: '/img/book-placeholder.svg'}" alt="封面">
+                                <div>
+                                    <a th:href="@{/books/{id}(id=${b.id})}" target="_blank" th:text="${b.title}">教材</a>
+                                    <div class="text-mute" style="font-size:12px;" th:text="${b.categoryName}">分类</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div th:text="${b.sellerName}">卖家</div>
+                            <div class="text-mute" style="font-size:12px;" th:text="${b.college}">学院</div>
+                        </td>
+                        <td>
+                            <div th:text="'¥' + ${b.price}">价格</div>
+                            <div class="text-sub" style="font-size:12px;" th:text="${b.stock} + ' 本'">库存</div>
+                        </td>
+                        <td th:text="${b.conditionLevelDesc}">成色</td>
+                        <td>
+                            <span class="badge badge-warning" th:if="${b.auditStatus == 'PENDING'}">待审核</span>
+                            <span class="badge badge-success" th:if="${b.auditStatus == 'APPROVED'}">已通过</span>
+                            <span class="badge badge-danger" th:if="${b.auditStatus == 'REJECTED'}">已驳回</span>
+                            <span class="badge badge-mute" th:if="${b.auditStatus == 'OFF_SHELF'}">已下架</span>
+                        </td>
+                        <td class="text-sub" style="font-size:12px;"
+                            th:text="${#temporals.format(b.createdAt, 'yyyy-MM-dd HH:mm')}">时间</td>
+                        <td class="col-actions">
+                            <form class="inline-form" th:if="${b.auditStatus != 'APPROVED'}"
+                                  th:action="@{/admin/books/{id}/audit(id=${b.id})}" method="post">
+                                <input type="hidden" name="approved" value="true">
+                                <button class="btn btn-sm btn-accent" type="submit">通过</button>
+                            </form>
+                            <details th:if="${b.auditStatus != 'REJECTED'}" style="display:inline-block;">
+                                <summary class="btn btn-sm btn-ghost" style="display:inline-block;cursor:pointer;">驳回</summary>
+                                <form th:action="@{/admin/books/{id}/audit(id=${b.id})}" method="post"
+                                      class="flex gap-8 mt-8">
+                                    <input type="hidden" name="approved" value="false">
+                                    <input class="form-control" type="text" name="remark" placeholder="驳回理由" required>
+                                    <button class="btn btn-sm btn-danger" type="submit">确认驳回</button>
+                                </form>
+                            </details>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:replace="~{common/_pagination :: pagination(${page}, ${baseUrl})}"></div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${detail.textbook.title})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+
+        <div class="page-head">
+            <h2 th:text="${detail.textbook.title}">教材标题</h2>
+            <div class="crumb">
+                <a th:href="@{/}">首页</a> /
+                <a th:href="@{/books}">教材广场</a> /
+                <a th:href="@{/books(categoryId=${detail.textbook.categoryId})}">[[${detail.categoryName}]]</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="detail-wrap">
+
+                <!-- ================= 左：图片 + 详情 ================= -->
+                <div class="detail-main">
+
+                    <!-- 主图 -->
+                    <div class="detail-cover">
+                        <img th:if="${!detail.images.isEmpty()}" th:src="${detail.images[0]}"
+                             th:alt="${detail.textbook.title}" style="width:100%;">
+                        <img th:if="${detail.images.isEmpty()}" src="/img/book-placeholder.svg"
+                             alt="暂无封面" style="width:100%;">
+                    </div>
+
+                    <!-- 缩略图 -->
+                    <div class="flex gap-8 mt-8" th:if="${detail.images.size() > 1}">
+                        <img th:each="img : ${detail.images}"
+                             th:src="${img}" th:alt="${detail.textbook.title}"
+                             style="width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--c-border);cursor:pointer;">
+                    </div>
+
+                    <!-- 价格与成色 -->
+                    <div class="flex-between mt-16">
+                        <div>
+                            <div style="font-size:28px;font-weight:700;color:var(--c-danger);">
+                                ¥<span th:text="${detail.textbook.price}">0.00</span>
+                                <span style="font-size:14px;color:var(--c-text-mute);font-weight:400;text-decoration:line-through;"
+                                      th:if="${detail.textbook.originalPrice != null and detail.textbook.originalPrice > detail.textbook.price}"
+                                      th:text="'¥' + ${detail.textbook.originalPrice}">¥0.00</span>
+                            </div>
+                            <div class="text-sub" style="font-size:12px;margin-top:4px;">
+                                成色：<span th:text="${detail.textbook.conditionLevel}">成色</span>
+                                <span th:if="${detail.textbook.conditionDesc != null}"
+                                      th:text="'（' + ${detail.textbook.conditionDesc} + '）'">补充</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="stars" style="font-size:20px;">
+                                <span th:each="i : ${#numbers.sequence(1,5)}"
+                                      th:classappend="${i <= detail.avgRating.doubleValue()} ? '' : 'off'">★</span>
+                            </div>
+                            <div class="text-sub" style="font-size:12px;">
+                                <span th:text="${detail.avgRating}">0.0</span> 分 ·
+                                <span th:text="${detail.reviewCount}">0</span> 条评价
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 属性表 -->
+                    <table class="table mt-16">
+                        <tbody>
+                        <tr>
+                            <th style="width:100px;">书名</th>
+                            <td th:text="${detail.textbook.title}">—</td>
+                        </tr>
+                        <tr th:if="${detail.textbook.author != null}">
+                            <th>作者</th>
+                            <td th:text="${detail.textbook.author}">—</td>
+                        </tr>
+                        <tr th:if="${detail.textbook.publisher != null}">
+                            <th>出版社</th>
+                            <td th:text="${detail.textbook.publisher}">—</td>
+                        </tr>
+                        <tr th:if="${detail.textbook.edition != null}">
+                            <th>版次</th>
+                            <td th:text="${detail.textbook.edition}">—</td>
+                        </tr>
+                        <tr th:if="${detail.textbook.isbn != null}">
+                            <th>ISBN</th>
+                            <td th:text="${detail.textbook.isbn}">—</td>
+                        </tr>
+                        <tr th:if="${detail.textbook.courseName != null}">
+                            <th>对应课程</th>
+                            <td th:text="${detail.textbook.courseName}">—</td>
+                        </tr>
+                        <tr th:if="${detail.textbook.college != null}">
+                            <th>所属学院</th>
+                            <td th:text="${detail.textbook.college}">—</td>
+                        </tr>
+                        <tr>
+                            <th>交易方式</th>
+                            <td th:text="${detail.textbook.tradeMethod == 'PICKUP'} ? '校内自取' : '快递邮寄'">—</td>
+                        </tr>
+                        <tr th:if="${detail.textbook.tradePlace != null}">
+                            <th>交易地点</th>
+                            <td th:text="${detail.textbook.tradePlace}">—</td>
+                        </tr>
+                        <tr>
+                            <th>库存</th>
+                            <td>
+                                <span th:text="${detail.textbook.stock}">0</span> 本
+                                <span class="badge badge-success" th:if="${detail.textbook.sales > 0}"
+                                      th:text="'已售 ' + ${detail.textbook.sales}">已售</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>浏览量</th>
+                            <td th:text="${detail.textbook.viewCount}">0</td>
+                        </tr>
+                        <tr>
+                            <th>发布时间</th>
+                            <td th:text="${#temporals.format(detail.textbook.createdAt, 'yyyy-MM-dd HH:mm')}">—</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- 教材介绍 -->
+                    <div th:if="${detail.textbook.description != null}" class="mt-16">
+                        <div class="section-title">教材介绍</div>
+                        <div style="white-space:pre-wrap;line-height:1.8;font-size:14px;"
+                             th:text="${detail.textbook.description}">介绍</div>
+                    </div>
+                </div>
+
+                <!-- ================= 右：卖家 + 操作 ================= -->
+                <div class="detail-side">
+                    <div class="card" style="box-shadow:none;border:1px solid var(--c-border);">
+                        <div class="flex gap-12" style="align-items:center;">
+                            <img th:src="${detail.seller?.avatar ?: '/img/avatar-placeholder.svg'}"
+                                 alt="卖家头像" style="width:48px;height:48px;border-radius:50%;object-fit:cover;background:#eee;">
+                            <div>
+                                <div style="font-weight:600;" th:text="${detail.seller?.realName}">卖家</div>
+                                <div class="text-sub" style="font-size:12px;"
+                                     th:text="${detail.seller?.college}">学院</div>
+                            </div>
+                        </div>
+                        <div class="flex-between mt-16" style="font-size:13px;">
+                            <span class="text-sub">信用分</span>
+                            <b th:text="${detail.seller?.creditScore}">0.00</b>
+                        </div>
+                        <div class="flex-between mt-8" style="font-size:13px;">
+                            <span class="text-sub">累计发布</span>
+                            <b th:text="${detail.seller?.salesCount}">0</b>
+                        </div>
+                        <div class="flex-between mt-8" style="font-size:13px;">
+                            <span class="text-sub">联系方式</span>
+                            <span th:text="${detail.textbook.contact}">—</span>
+                        </div>
+
+                        <div class="mt-16">
+                            <th:block th:if="${session.user == null or session.user.id != detail.textbook.sellerId}">
+                                <a th:if="${detail.textbook.stock > 0}"
+                                   class="btn btn-block btn-accent btn-lg"
+                                   th:href="@{/orders/confirm(bookId=${detail.textbook.id})}">立即下单</a>
+                                <div th:if="${detail.textbook.stock <= 0}" class="btn btn-block btn-lg disabled">暂时缺货</div>
+                            </th:block>
+
+                            <div class="flex gap-8 mt-8">
+                                <button th:if="${session.user != null and session.user.id != detail.textbook.sellerId}"
+                                        id="favoriteBtn" type="button" class="btn btn-ghost flex-1"
+                                        th:attr="data-id=${detail.textbook.id}"
+                                        th:classappend="${favorited} ? 'btn-accent'"
+                                        th:text="${favorited ? '已收藏' : '收藏'}">收藏</button>
+                                <a th:if="${session.user == null}"
+                                   class="btn btn-ghost flex-1"
+                                   th:href="@{/books/{id}/favorite(id=${detail.textbook.id})}">收藏</a>
+                                <a class="btn btn-ghost flex-1"
+                                   th:href="@{/reports/new(targetType='TEXTBOOK',targetId=${detail.textbook.id})}">举报</a>
+                            </div>
+                            <div class="flex gap-8 mt-8" th:if="${session.user != null and session.user.id == detail.textbook.sellerId}">
+                                <a class="btn btn-ghost flex-1" th:href="@{/books/{id}/edit(id=${detail.textbook.id})}">编辑教材</a>
+                                <a class="btn btn-ghost flex-1" th:href="@{/user/my-books}">我的发布</a>
+                            </div>
+                            <div class="form-hint mt-8" th:if="${session.user != null and session.user.id == detail.textbook.sellerId}">
+                                这是你发布的教材
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="box-shadow:none;border:1px solid var(--c-border);">
+                        <div class="section-title" style="margin-bottom:10px;">交易提示</div>
+                        <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.9;color:var(--c-text-sub);">
+                            <li>下单后请在 3 天内完成付款</li>
+                            <li>建议校内当面验书，确认无缺页后再确认收货</li>
+                            <li>交易全程留痕，完成后可互相评价</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 评价区 ================= -->
+        <div class="card">
+            <div class="flex-between">
+                <div class="section-title" style="margin-bottom:0;">买家评价（<span th:text="${detail.reviewCount}">0</span>）</div>
+                <div class="text-sub" style="font-size:13px;">
+                    平均 <b th:text="${detail.avgRating}">0.0</b> 分
+                </div>
+            </div>
+
+            <div th:if="${detail.reviews.isEmpty()}" class="empty" style="padding:32px 20px;">
+                <div class="icon">💬</div>
+                <div>还没有人评价过这本教材</div>
+            </div>
+
+            <div th:unless="${detail.reviews.isEmpty()}">
+                <div th:each="r : ${detail.reviews}" style="padding:14px 0;border-bottom:1px dashed var(--c-border);">
+                    <div class="flex-between">
+                        <div class="flex gap-8" style="align-items:center;">
+                            <img th:src="${r.reviewerAvatar ?: '/img/avatar-placeholder.svg'}"
+                                 alt="头像" style="width:30px;height:30px;border-radius:50%;object-fit:cover;background:#eee;">
+                            <b style="font-size:14px;" th:text="${r.reviewerName}">用户</b>
+                            <span class="stars">
+                                <span th:each="i : ${#numbers.sequence(1,5)}"
+                                      th:classappend="${i <= r.rating} ? '' : 'off'">★</span>
+                            </span>
+                        </div>
+                        <span class="text-sub" style="font-size:12px;"
+                              th:text="${#temporals.format(r.createdAt, 'yyyy-MM-dd HH:mm')}">时间</span>
+                    </div>
+                    <div style="margin-top:6px;font-size:14px;line-height:1.7;" th:text="${r.content}">内容</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 相关推荐 ================= -->
+        <div class="card" th:if="${!detail.related.isEmpty()}">
+            <div class="section-title">同类教材推荐</div>
+            <div class="book-grid">
+                <a class="book-card" th:each="b : ${detail.related}" th:href="@{/books/{id}(id=${b.id})}">
+                    <div class="cover">
+                        <img th:if="${b.coverUrl != null}" th:src="${b.coverUrl}" th:alt="${b.title}">
+                        <img th:if="${b.coverUrl == null}" src="/img/book-placeholder.svg" alt="暂无封面">
+                    </div>
+                    <div class="body">
+                        <div class="title" th:text="${b.title}">书名</div>
+                        <div class="meta" th:text="${b.conditionLevelDesc}">成色</div>
+                        <div class="price">¥<span th:text="${b.price}">0.00</span></div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script>
+    const favoriteBtn = document.getElementById('favoriteBtn');
+    if (favoriteBtn) {
+        favoriteBtn.addEventListener('click', async function () {
+            const textbookId = favoriteBtn.dataset.id;
+            try {
+                const resp = await fetch('/favorites/' + textbookId + '/toggle', {
+                    method: 'POST',
+                    headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}
+                });
+                const result = await resp.json();
+                if (result.code === 200) {
+                    favoriteBtn.textContent = result.data ? '已收藏' : '收藏';
+                    favoriteBtn.classList.toggle('btn-accent', !!result.data);
+                } else {
+                    alert(result.msg || '操作失败');
+                }
+            } catch (e) {
+                alert('操作失败，请稍后重试');
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

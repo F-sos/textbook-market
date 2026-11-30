@@ -1,0 +1,27 @@
+<!--
+  分页片段。用法：
+    <div th:replace="~{common/_pagination :: pagination(${page}, ${baseUrl})}"></div>
+  baseUrl 形如 /books?keyword=xx&sort=latest（不含 page 参数）
+-->
+<div th:fragment="pagination(page, baseUrl)" class="pagination"
+     th:if="${page != null and page.pages > 0}">
+
+    <!-- 上一页 -->
+    <a th:if="${page.page > 1}"
+       th:href="${baseUrl} + '&page=' + ${page.page - 1}">上一页</a>
+    <span th:if="${page.page <= 1}" class="disabled">上一页</span>
+
+    <!-- 页码 -->
+    <a th:each="n : ${page.pageNumbers}"
+       th:if="${n != page.page}"
+       th:href="${baseUrl} + '&page=' + ${n}"
+       th:text="${n}">1</a>
+    <span th:if="${page.pages > 0}" class="current" th:text="${page.page}">1</span>
+
+    <!-- 下一页 -->
+    <a th:if="${page.page < page.pages}"
+       th:href="${baseUrl} + '&page=' + ${page.page + 1}">下一页</a>
+    <span th:if="${page.page >= page.pages}" class="disabled">下一页</span>
+
+    <span class="info" th:text="'共 ' + ${page.total} + ' 条 / ' + ${page.pages} + ' 页'">共 0 条</span>
+</div>

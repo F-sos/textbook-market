@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.textbook.mapper.AdminLogMapper">
+
+    <select id="pageAll" resultType="com.campus.textbook.vo.AdminLogVO">
+        SELECT l.id, l.admin_id, l.action, l.target_type, l.target_id,
+               l.detail, l.ip, l.created_at,
+               u.real_name AS admin_name
+        FROM admin_log l
+        LEFT JOIN user u ON u.id = l.admin_id
+        WHERE l.is_deleted = 0
+        ORDER BY l.created_at DESC, l.id DESC
+    </select>
+
+</mapper>

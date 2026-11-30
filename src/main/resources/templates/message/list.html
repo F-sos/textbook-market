@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('消息中心')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+        <div class="flex-between">
+            <div class="page-head">
+                <h2>消息中心</h2>
+                <div class="crumb"><a th:href="@{/}">首页</a> / 消息中心</div>
+            </div>
+            <form th:action="@{/messages/read-all}" method="post">
+                <button class="btn btn-ghost btn-sm" type="submit">全部标为已读</button>
+            </form>
+        </div>
+
+        <div class="tabs">
+            <a th:href="@{/messages}" th:classappend="${type == null or type.isBlank()} ? 'active'">全部</a>
+            <a th:href="@{/messages(type='ORDER')}" th:classappend="${type == 'ORDER'} ? 'active'">订单</a>
+            <a th:href="@{/messages(type='REVIEW')}" th:classappend="${type == 'REVIEW'} ? 'active'">评价</a>
+            <a th:href="@{/messages(type='AUDIT')}" th:classappend="${type == 'AUDIT'} ? 'active'">审核</a>
+            <a th:href="@{/messages(type='REPORT')}" th:classappend="${type == 'REPORT'} ? 'active'">举报</a>
+            <a th:href="@{/messages(type='SYSTEM')}" th:classappend="${type == 'SYSTEM'} ? 'active'">系统</a>
+        </div>
+
+        <div class="card" style="padding:0;">
+            <div class="empty-state" th:if="${page.empty}">暂无消息</div>
+
+            <div th:unless="${page.empty}">
+                <div class="message-item" th:each="m : ${page.list}"
+                     th:classappend="${m.isRead == 0} ? 'unread'">
+                    <div class="flex-between">
+                        <div class="title">
+                            <span class="badge badge-warning" th:if="${m.isRead == 0}">未读</span>
+                            <span th:text="${m.title}">消息标题</span>
+                        </div>
+                        <span class="text-mute" style="font-size:12px;"
+                              th:text="${#temporals.format(m.createdAt, 'yyyy-MM-dd HH:mm')}">时间</span>
+                    </div>
+                    <div class="content mt-8" th:text="${m.content}">消息内容</div>
+                    <div class="action-row mt-8">
+                        <span class="text-mute" style="font-size:12px;"
+                              th:text="'来自：' + (m.senderName ?: '系统')">来自</span>
+                        <a class="btn btn-sm btn-ghost" th:if="${m.refType == 'TEXTBOOK' and m.refId != null}"
+                           th:href="@{/books/{id}(id=${m.refId})}">查看教材</a>
+                        <form class="inline-form" th:if="${m.isRead == 0}"
+                              th:action="@{/messages/{id}/read(id=${m.id})}" method="post">
+                            <button class="btn btn-sm btn-ghost" type="submit">标为已读</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div style="padding:12px 16px;">
+                <div th:replace="~{common/_pagination :: pagination(${page}, ${baseUrl})}"></div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

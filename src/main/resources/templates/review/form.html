@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('提交评价')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+        <div class="page-head">
+            <h2>评价本次交易</h2>
+            <div class="crumb">
+                <a th:href="@{/}">首页</a> /
+                <a th:href="@{/orders}">我的订单</a> /
+                <a th:href="@{/orders/{no}(no=${order.orderNo})}">订单详情</a>
+            </div>
+        </div>
+
+        <div class="detail-wrap">
+            <div class="detail-main">
+                <div class="card">
+                    <form th:action="@{/reviews}" method="post" th:object="${form}">
+                        <input type="hidden" th:field="*{orderId}">
+
+                        <div class="form-group">
+                            <label class="form-label">评分<span class="required">*</span></label>
+                            <div class="flex gap-16" style="flex-wrap:wrap;padding-top:6px;">
+                                <label class="form-check" th:each="i : ${#numbers.sequence(1,5)}">
+                                    <input type="radio" th:field="*{rating}" th:value="${i}">
+                                    <span class="stars">
+                                        <span th:each="j : ${#numbers.sequence(1,5)}"
+                                              th:classappend="${j <= i} ? '' : 'off'">★</span>
+                                    </span>
+                                    <span th:text="${i} + ' 星'">1 星</span>
+                                </label>
+                            </div>
+                            <div class="form-error" th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="content">评价内容</label>
+                            <textarea class="form-control" id="content" rows="5" th:field="*{content}"
+                                      placeholder="描述一下教材成色、沟通体验或交易过程（选填）"></textarea>
+                            <div class="form-error" th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></div>
+                            <div class="form-hint">最多 500 字</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-check">
+                                <input type="checkbox" th:field="*{anonymous}">
+                                匿名评价（教材详情页将显示为“匿名用户”）
+                            </label>
+                        </div>
+
+                        <div class="flex gap-12">
+                            <button class="btn btn-accent" type="submit">提交评价</button>
+                            <a class="btn btn-ghost" th:href="@{/orders/{no}(no=${order.orderNo})}">返回订单</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="detail-side">
+                <div class="card">
+                    <div class="section-title">交易信息</div>
+                    <div class="flex gap-12" style="align-items:center;">
+                        <img class="cover-thumb" th:src="${textbook?.coverUrl ?: '/img/book-placeholder.svg'}" alt="封面">
+                        <div>
+                            <div style="font-weight:600;" th:text="${textbook?.title}">教材</div>
+                            <div class="text-sub" style="font-size:12px;"
+                                 th:text="'订单号 ' + ${order.orderNo}">订单号</div>
+                        </div>
+                    </div>
+                    <div class="kv mt-16">
+                        <span class="k">评价对象</span>
+                        <span class="v" th:text="${otherName}">对方</span>
+                    </div>
+                    <div class="kv">
+                        <span class="k">我的身份</span>
+                        <span class="v" th:text="${isBuyer ? '买家' : '卖家'}">买家</span>
+                    </div>
+                    <div class="alert alert-info mt-16" style="font-size:12px;">
+                        评价提交后不可修改。恶意评价可能被平台删除。
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

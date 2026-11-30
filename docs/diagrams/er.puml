@@ -1,0 +1,157 @@
+@startuml
+' 校园二手教材交易系统 —— ER 图
+
+title 校园二手教材交易系统 ER 图
+
+entity "user\n用户" as user {
+  id PK
+  username UK
+  password
+  real_name
+  student_no UK
+  college
+  phone
+  email
+  role
+  status
+  credit_score
+  created_at
+}
+
+entity "category\n教材类别" as category {
+  id PK
+  name UK
+  type
+  sort_order
+  status
+}
+
+entity "textbook\n教材" as textbook {
+  id PK
+  seller_id FK
+  category_id FK
+  title
+  isbn
+  author
+  publisher
+  edition
+  course_name
+  college
+  cover_url
+  original_price
+  price
+  condition_level
+  description
+  trade_method
+  trade_place
+  contact
+  stock
+  sales
+  view_count
+  audit_status
+  version
+  created_at
+}
+
+entity "textbook_image\n教材图片" as image {
+  id PK
+  textbook_id FK
+  image_url
+  sort_order
+}
+
+entity "orders\n订单" as orders {
+  id PK
+  order_no UK
+  textbook_id FK
+  buyer_id FK
+  seller_id FK
+  quantity
+  unit_price
+  total_amount
+  trade_method
+  receiver_name
+  receiver_phone
+  address
+  status
+  cancel_reason
+  refund_reason
+  paid_at
+  completed_at
+  created_at
+}
+
+entity "review\n评价" as review {
+  id PK
+  order_id FK
+  textbook_id FK
+  reviewer_id FK
+  reviewee_id FK
+  rating
+  content
+  is_anonymous
+  created_at
+}
+
+entity "favorite\n收藏" as favorite {
+  id PK
+  user_id FK
+  textbook_id FK
+  created_at
+}
+
+entity "message\n站内消息" as message {
+  id PK
+  receiver_id FK
+  sender_id FK
+  type
+  title
+  content
+  ref_type
+  ref_id
+  is_read
+  created_at
+}
+
+entity "report\n举报" as report {
+  id PK
+  reporter_id FK
+  target_type
+  target_id
+  reason
+  content
+  status
+  handler_id FK
+  handle_remark
+  created_at
+}
+
+entity "admin_log\n管理日志" as adminlog {
+  id PK
+  admin_id FK
+  action
+  target_type
+  target_id
+  detail
+  ip
+  created_at
+}
+
+user ||--o{ textbook : "发布"
+user ||--o{ orders : "购买"
+user ||--o{ orders : "出售"
+user ||--o{ review : "评价"
+user ||--o{ review : "被评价"
+user ||--o{ favorite : "收藏"
+user ||--o{ message : "收件"
+user ||--o{ report : "举报"
+user ||--o{ adminlog : "操作"
+
+category ||--o{ textbook : "归类"
+textbook ||--o{ image : "配图"
+textbook ||--o{ orders : "被下单"
+textbook ||--o{ review : "被评价"
+textbook ||--o{ favorite : "被收藏"
+orders ||--o{ review : "产生"
+
+@enduml

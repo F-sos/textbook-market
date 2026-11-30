@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('订单详情')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+        <div class="page-head">
+            <h2>订单详情</h2>
+            <div class="crumb">
+                <a th:href="@{/}">首页</a> /
+                <a th:href="@{/orders}">我的订单</a> /
+                <span th:text="${order.orderNo}">订单号</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="flex-between">
+                <div>
+                    <div class="text-sub" style="font-size:12px;">订单号</div>
+                    <div style="font-weight:600;" th:text="${order.orderNo}">订单号</div>
+                </div>
+                <span class="badge"
+                      th:classappend="${order.status == 'COMPLETED' ? 'badge-success' : (order.status == 'CANCELLED' or order.status == 'REJECTED' or order.status == 'REFUNDED' ? 'badge-mute' : (order.status == 'REFUNDING' ? 'badge-danger' : 'badge-warning'))}"
+                      style="font-size:14px;padding:5px 14px;"
+                      th:text="${order.statusDesc}">状态</span>
+            </div>
+
+            <th:block th:with="step=${order.status == 'PENDING_CONFIRM' ? 1 : (order.status == 'PENDING_PAYMENT' ? 2 : (order.status == 'PENDING_DELIVER' ? 3 : (order.status == 'PENDING_REVIEW' ? 4 : (order.status == 'COMPLETED' ? 5 : 0))))}">
+                <div class="status-steps" th:if="${step > 0}">
+                    <span th:classappend="${step == 1 ? 'current' : (step > 1 ? 'done' : '')}">提交订单</span>
+                    <span th:classappend="${step == 2 ? 'current' : (step > 2 ? 'done' : '')}">卖家确认</span>
+                    <span th:classappend="${step == 3 ? 'current' : (step > 3 ? 'done' : '')}">买家付款</span>
+                    <span th:classappend="${step == 4 ? 'current' : (step > 4 ? 'done' : '')}">卖家交付</span>
+                    <span th:classappend="${step >= 5 ? 'done' : ''}">确认收货 / 完成</span>
+                </div>
+            </th:block>
+
+            <div class="alert alert-warning" th:if="${order.cancelReason != null and !order.cancelReason.isBlank()}">
+                取消 / 拒绝原因：<span th:text="${order.cancelReason}">原因</span>
+            </div>
+            <div class="alert alert-danger" th:if="${order.refundReason != null and !order.refundReason.isBlank()}">
+                退款说明：<span th:text="${order.refundReason}">原因</span>
+            </div>
+
+            <div class="action-row mt-16" th:if="${isBuyer or isSeller}">
+                <form class="inline-form" th:if="${isSeller and order.status == 'PENDING_CONFIRM'}"
+                      th:action="@{/orders/{no}/action(no=${order.orderNo})}" method="post">
+                    <input type="hidden" name="action" value="accept">
+                    <button class="btn btn-accent" type="submit">确认接单</button>
+                </form>
+
+                <form class="inline-form" th:if="${isBuyer and order.status == 'PENDING_PAYMENT'}"
+                      th:action="@{/orders/{no}/action(no=${order.orderNo})}" method="post">
+                    <input type="hidden" name="action" value="pay">
+                    <button class="btn btn-accent" type="submit">模拟付款</button>
+                </form>
+
+                <form class="inline-form" th:if="${isSeller and order.status == 'PENDING_DELIVER'}"
+                      th:action="@{/orders/{no}/action(no=${order.orderNo})}" method="post">
+                    <input type="hidden" name="action" value="deliver">
+                    <button class="btn btn-accent" type="submit">标记已交付</button>
+                </form>
+
+                <form class="inline-form" th:if="${isBuyer and order.status == 'PENDING_REVIEW'}"
+                      th:action="@{/orders/{no}/action(no=${order.orderNo})}" method="post"
+                      onsubmit="return confirm('确认已经收到教材并完成交易？');">
+                    <input type="hidden" name="action" value="receive">
+                    <button class="btn btn-accent" type="submit">确认收货</button>
+                </form>
+
+                <a class="btn btn-accent"
+                   th:if="${order.status == 'COMPLETED' and !order.reviewed}"
+                   th:href="@{/reviews/new(orderId=${order.id})}">评价本次交易</a>
+                <span class="badge badge-success" th:if="${order.status == 'COMPLETED' and order.reviewed}">已评价</span>
+
+                <a class="btn btn-ghost" th:if="${session.user.role == 'ADMIN'}" th:href="@{/admin/orders}">后台订单</a>
+            </div>
+
+            <div th:if="${isSeller and order.status == 'PENDING_CONFIRM'}" class="mt-16">
+                <details>
+                    <summary class="text-sub" style="cursor:pointer;">拒绝订单</summary>
+                    <form class="flex gap-8 mt-8" th:action="@{/orders/{no}/action(no=${order.orderNo})}" method="post">
+                        <input type="hidden" name="action" value="reject">
+                        <input class="form-control" type="text" name="reason" placeholder="请填写拒绝理由" required>
+                        <button class="btn btn-danger" type="submit">提交拒绝</button>
+                    </form>
+                </details>
+            </div>
+
+            <div th:if="${isBuyer and (order.status == 'PENDING_CONFIRM' or order.status == 'PENDING_PAYMENT' or order.status == 'PENDING_DELIVER')}" class="mt-16">
+                <details>
+                    <summary class="text-sub" style="cursor:pointer;">取消订单</summary>
+                    <form class="flex gap-8 mt-8" th:action="@{/orders/{no}/action(no=${order.orderNo})}" method="post">
+                        <input type="hidden" name="action" value="cancel">
+                        <input class="form-control" type="text" name="reason" placeholder="请填写取消理由" required>
+                        <button class="btn btn-warning" type="submit">确认取消</button>
+                    </form>
+                </details>
+            </div>
+
+            <div th:if="${isBuyer and (order.status == 'PENDING_PAYMENT' or order.status == 'PENDING_DELIVER')}" class="mt-16">
+                <details>
+                    <summary class="text-sub" style="cursor:pointer;">申请退款</summary>
+                    <form class="flex gap-8 mt-8" th:action="@{/orders/{no}/action(no=${order.orderNo})}" method="post">
+                        <input type="hidden" name="action" value="refund">
+                        <input class="form-control" type="text" name="reason" placeholder="请填写退款理由" required>
+                        <button class="btn btn-danger" type="submit">提交退款申请</button>
+                    </form>
+                </details>
+            </div>
+        </div>
+
+        <div class="detail-wrap">
+            <div class="detail-main">
+                <div class="card">
+                    <div class="section-title">教材信息</div>
+                    <div class="flex gap-12">
+                        <img class="cover-thumb" th:src="${order.textbookCover ?: '/img/book-placeholder.svg'}" alt="封面">
+                        <div class="flex-1">
+                            <a th:href="@{/books/{id}(id=${order.textbookId})}" style="font-weight:600;font-size:16px;"
+                               th:text="${order.textbookTitle}">教材</a>
+                            <div class="text-sub mt-8" style="font-size:13px;">
+                                单价 ¥<span th:text="${order.unitPrice}">0</span>
+                                × <span th:text="${order.quantity}">1</span> 本
+                            </div>
+                            <div style="color:var(--c-danger);font-size:22px;font-weight:700;margin-top:6px;"
+                                 th:text="'¥' + ${order.totalAmount}">¥0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="section-title">交易信息</div>
+                    <div class="kv">
+                        <span class="k">买家</span>
+                        <span class="v" th:text="${order.buyerName}">买家</span>
+                    </div>
+                    <div class="kv">
+                        <span class="k">卖家</span>
+                        <span class="v" th:text="${order.sellerName}">卖家</span>
+                    </div>
+                    <div class="kv">
+                        <span class="k">交易方式</span>
+                        <span class="v" th:text="${order.tradeMethod == 'PICKUP' ? '校内自取' : '快递邮寄'}">交易方式</span>
+                    </div>
+                    <div class="kv">
+                        <span class="k">收货人 / 取货人</span>
+                        <span class="v" th:text="${order.receiverName}">收货人</span>
+                    </div>
+                    <div class="kv">
+                        <span class="k">联系电话</span>
+                        <span class="v" th:text="${order.receiverPhone}">电话</span>
+                    </div>
+                    <div class="kv">
+                        <span class="k">地址 / 约定地点</span>
+                        <span class="v" th:text="${order.address ?: '未填写'}">地址</span>
+                    </div>
+                    <div class="kv">
+                        <span class="k">备注</span>
+                        <span class="v" th:text="${order.remark ?: '无'}">备注</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-side">
+                <div class="card">
+                    <div class="section-title">时间记录</div>
+                    <div class="kv">
+                        <span class="k">下单时间</span>
+                        <span class="v" th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}">—</span>
+                    </div>
+                    <div class="kv">
+                        <span class="k">付款时间</span>
+                        <span class="v" th:text="${order.paidAt == null ? '未付款' : #temporals.format(order.paidAt, 'yyyy-MM-dd HH:mm')}">—</span>
+                    </div>
+                    <div class="kv">
+                        <span class="k">完成时间</span>
+                        <span class="v" th:text="${order.completedAt == null ? '未完成' : #temporals.format(order.completedAt, 'yyyy-MM-dd HH:mm')}">—</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="section-title">需要帮助？</div>
+                    <div class="flex gap-8" style="flex-wrap:wrap;">
+                        <a class="btn btn-ghost btn-sm"
+                           th:href="@{/reports/new(targetType='USER', targetId=${isBuyer ? order.sellerId : order.buyerId})}">举报对方</a>
+                        <a class="btn btn-ghost btn-sm"
+                           th:href="@{/reports/new(targetType='TEXTBOOK', targetId=${order.textbookId})}">举报教材</a>
+                        <a class="btn btn-ghost btn-sm" th:href="@{/messages}">联系平台</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

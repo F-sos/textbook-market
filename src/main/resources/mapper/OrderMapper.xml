@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.textbook.mapper.OrderMapper">
+
+    <sql id="orderColumns">
+        o.id,
+        o.order_no,
+        o.textbook_id,
+        o.buyer_id,
+        o.seller_id,
+        o.quantity,
+        o.unit_price,
+        o.total_amount,
+        o.trade_method,
+        o.receiver_name,
+        o.receiver_phone,
+        o.address,
+        o.remark,
+        o.status,
+        o.cancel_reason,
+        o.refund_reason,
+        o.paid_at,
+        o.completed_at,
+        o.created_at,
+        o.updated_at,
+        t.title     AS textbook_title,
+        t.cover_url AS textbook_cover,
+        b.real_name AS buyer_name,
+        s.real_name AS seller_name
+    </sql>
+
+    <sql id="orderJoins">
+        FROM orders o
+        LEFT JOIN textbook t ON t.id = o.textbook_id
+        LEFT JOIN user b ON b.id = o.buyer_id
+        LEFT JOIN user s ON s.id = o.seller_id
+    </sql>
+
+    <select id="pageByUser" resultType="com.campus.textbook.vo.OrderVO">
+        SELECT <include refid="orderColumns"/>
+        <include refid="orderJoins"/>
+        <where>
+            <choose>
+                <when test="role == 'buyer'">o.buyer_id = #{userId}</when>
+                <when test="role == 'seller'">o.seller_id = #{userId}</when>
+                <otherwise>(o.buyer_id = #{userId} OR o.seller_id = #{userId})</otherwise>
+            </choose>
+            <if test="status != null and status != ''">
+                AND o.status = #{status}
+            </if>
+        </where>
+        ORDER BY o.created_at DESC, o.id DESC
+    </select>
+
+    <select id="pageAll" resultType="com.campus.textbook.vo.OrderVO">
+        SELECT <include refid="orderColumns"/>
+        <include refid="orderJoins"/>
+        <where>
+            <if test="status != null and status != ''">
+                AND o.status = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (o.order_no LIKE CONCAT('%', #{keyword}, '%')
+                  OR t.title LIKE CONCAT('%', #{keyword}, '%')
+                  OR b.real_name LIKE CONCAT('%', #{keyword}, '%')
+                  OR s.real_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY o.created_at DESC, o.id DESC
+    </select>
+
+    <select id="selectVOByOrderNo" resultType="com.campus.textbook.vo.OrderVO">
+        SELECT <include refid="orderColumns"/>
+        <include refid="orderJoins"/>
+        WHERE o.order_no = #{orderNo}
+        LIMIT 1
+    </select>
+
+    <select id="listRecent" resultType="com.campus.textbook.vo.OrderVO">
+        SELECT <include refid="orderColumns"/>
+        <include refid="orderJoins"/>
+        ORDER BY o.created_at DESC, o.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <update id="deductStock">
+        UPDATE textbook
+        SET stock = stock - #{quantity},
+            version = version + 1,
+            updated_at = NOW()
+        WHERE id = #{textbookId}
+          AND stock &gt;= #{quantity}
+          AND audit_status = 'APPROVED'
+          AND is_deleted = 0
+    </update>
+
+    <update id="restoreStock">
+        UPDATE textbook
+        SET stock = stock + #{quantity},
+            version = version + 1,
+            updated_at = NOW()
+        WHERE id = #{textbookId}
+          AND is_deleted = 0
+    </update>
+
+    <update id="addSales">
+        UPDATE textbook
+        SET sales = sales + #{quantity},
+            updated_at = NOW()
+        WHERE id = #{textbookId}
+          AND is_deleted = 0
+    </update>
+
+    <select id="sumCompletedAmount" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(total_amount), 0)
+        FROM orders
+        WHERE status = 'COMPLETED'
+    </select>
+
+    <select id="countByStatus" resultType="long">
+        SELECT COUNT(*)
+        FROM orders
+        WHERE status = #{status}
+    </select>
+
+</mapper>

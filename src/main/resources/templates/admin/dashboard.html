@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('管理后台')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+        <div class="page-head">
+            <h2>管理后台</h2>
+            <div class="crumb"><a th:href="@{/}">首页</a> / 管理后台</div>
+        </div>
+
+        <div th:replace="~{fragments/admin :: nav(${adminTab})}"></div>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="label">注册用户</div>
+                <div class="value" th:text="${stats.userCount}">0</div>
+                <div class="sub">学生 <span th:text="${stats.studentCount}">0</span> 人</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">教材总数</div>
+                <div class="value" th:text="${stats.bookCount}">0</div>
+                <div class="sub">在售 <span th:text="${stats.onSaleCount}">0</span> 本</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">待审核教材</div>
+                <div class="value" th:text="${stats.pendingAuditCount}">0</div>
+                <div class="sub"><a th:href="@{/admin/books(auditStatus='PENDING')}">去审核</a></div>
+            </div>
+            <div class="stat-card">
+                <div class="label">订单总数</div>
+                <div class="value" th:text="${stats.orderCount}">0</div>
+                <div class="sub">完成 <span th:text="${stats.completedOrderCount}">0</span> 单</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">成交金额</div>
+                <div class="value" th:text="'¥' + ${stats.revenue}">¥0</div>
+                <div class="sub">仅统计已完成订单</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">待处理举报</div>
+                <div class="value" th:text="${stats.pendingReportCount}">0</div>
+                <div class="sub"><a th:href="@{/admin/reports(status='PENDING')}">去处理</a></div>
+            </div>
+            <div class="stat-card">
+                <div class="label">评价总数</div>
+                <div class="value" th:text="${stats.reviewCount}">0</div>
+                <div class="sub"><a th:href="@{/admin/reviews}">评价管理</a></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="flex-between">
+                <div class="section-title" style="margin-bottom:0;">最近订单</div>
+                <a th:href="@{/admin/orders}">全部订单 →</a>
+            </div>
+            <div class="empty-state" th:if="${recentOrders.isEmpty()}">暂无订单</div>
+            <div class="table-wrap" th:unless="${recentOrders.isEmpty()}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>订单号</th>
+                        <th>教材</th>
+                        <th>买家 / 卖家</th>
+                        <th>金额</th>
+                        <th>状态</th>
+                        <th>时间</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="o : ${recentOrders}">
+                        <td style="font-size:12px;">
+                            <a th:href="@{/orders/{no}(no=${o.orderNo})}" th:text="${o.orderNo}">订单号</a>
+                        </td>
+                        <td th:text="${o.textbookTitle}">教材</td>
+                        <td class="text-sub" th:text="${o.buyerName + ' / ' + o.sellerName}">买卖双方</td>
+                        <td th:text="'¥' + ${o.totalAmount}">金额</td>
+                        <td><span class="badge badge-warning" th:text="${o.statusDesc}">状态</span></td>
+                        <td class="text-sub" style="font-size:12px;"
+                            th:text="${#temporals.format(o.createdAt, 'MM-dd HH:mm')}">时间</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="flex-between">
+                <div class="section-title" style="margin-bottom:0;">待审核教材</div>
+                <a th:href="@{/admin/books(auditStatus='PENDING')}">审核队列 →</a>
+            </div>
+            <div class="empty-state" th:if="${pendingBooks.isEmpty()}">暂无待审核教材</div>
+            <div class="table-wrap" th:unless="${pendingBooks.isEmpty()}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>教材</th>
+                        <th>卖家</th>
+                        <th>价格</th>
+                        <th>库存</th>
+                        <th>提交时间</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${pendingBooks}">
+                        <td>
+                            <div class="flex gap-8" style="align-items:center;">
+                                <img class="cover-thumb cover-thumb-sm" th:src="${b.coverUrl ?: '/img/book-placeholder.svg'}" alt="封面">
+                                <a th:href="@{/books/{id}(id=${b.id})}" th:text="${b.title}">教材</a>
+                            </div>
+                        </td>
+                        <td th:text="${b.sellerName}">卖家</td>
+                        <td th:text="'¥' + ${b.price}">价格</td>
+                        <td th:text="${b.stock}">0</td>
+                        <td class="text-sub" style="font-size:12px;"
+                            th:text="${#temporals.format(b.createdAt, 'yyyy-MM-dd HH:mm')}">时间</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('页面不存在')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="main">
+    <div class="container">
+        <div class="card" style="text-align:center;padding:48px 24px;">
+            <div style="font-size:56px;font-weight:700;color:#2e6da4;" th:text="${status} ?: 404">404</div>
+            <h3 style="margin:12px 0 8px;" th:text="${error} ?: '页面不存在'">页面不存在</h3>
+            <p class="muted" style="margin-bottom:24px;" th:text="${message} ?: '你访问的页面可能已被删除或地址有误。'">提示</p>
+            <a class="btn" th:href="@{/}">返回首页</a>
+            <a class="btn btn-ghost" th:href="@{/books}">去教材广场</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

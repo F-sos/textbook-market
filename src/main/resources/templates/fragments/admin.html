@@ -1,0 +1,10 @@
+<div th:fragment="nav(active)" class="admin-nav">
+    <a th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'active'">数据看板</a>
+    <a th:href="@{/admin/books}" th:classappend="${active == 'books'} ? 'active'">教材审核</a>
+    <a th:href="@{/admin/orders}" th:classappend="${active == 'orders'} ? 'active'">订单仲裁</a>
+    <a th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'active'">用户管理</a>
+    <a th:href="@{/admin/reviews}" th:classappend="${active == 'reviews'} ? 'active'">评价管理</a>
+    <a th:href="@{/admin/reports}" th:classappend="${active == 'reports'} ? 'active'">举报处理</a>
+    <a th:href="@{/admin/categories}" th:classappend="${active == 'categories'} ? 'active'">分类管理</a>
+    <a th:href="@{/admin/logs}" th:classappend="${active == 'logs'} ? 'active'">操作日志</a>
+</div>

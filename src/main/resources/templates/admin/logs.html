@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('操作日志')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container">
+        <div class="page-head">
+            <h2>操作日志</h2>
+            <div class="crumb"><a th:href="@{/}">首页</a> / <a th:href="@{/admin}">管理后台</a> / 操作日志</div>
+        </div>
+
+        <div th:replace="~{fragments/admin :: nav(${adminTab})}"></div>
+
+        <div class="card">
+            <div class="empty-state" th:if="${page.empty}">暂无操作日志</div>
+
+            <div class="table-wrap" th:unless="${page.empty}">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>时间</th>
+                        <th>管理员</th>
+                        <th>操作</th>
+                        <th>对象</th>
+                        <th>详情</th>
+                        <th>IP</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="l : ${page.list}">
+                        <td class="text-sub" style="font-size:12px;"
+                            th:text="${#temporals.format(l.createdAt, 'yyyy-MM-dd HH:mm:ss')}">时间</td>
+                        <td th:text="${l.adminName ?: ('#' + l.adminId)}">管理员</td>
+                        <td><span class="badge badge-mute" th:text="${l.action}">操作</span></td>
+                        <td>
+                            <span th:text="${l.targetType}">类型</span>
+                            <span class="text-mute" th:if="${l.targetId != null}" th:text="'#' + ${l.targetId}">ID</span>
+                        </td>
+                        <td class="text-sub" style="max-width:360px;" th:text="${l.detail ?: '—'}">详情</td>
+                        <td class="text-mute" style="font-size:12px;" th:text="${l.ip ?: '—'}">IP</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:replace="~{common/_pagination :: pagination(${page}, ${baseUrl})}"></div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

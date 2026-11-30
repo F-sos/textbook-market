@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('登录')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<div th:replace="~{fragments/layout :: flash}"></div>
+
+<main class="main">
+    <div class="container" style="max-width:440px;">
+
+        <div class="card">
+            <div class="card-title">账号登录</div>
+
+            <form th:action="@{/auth/login}" method="post" novalidate>
+                <input type="hidden" name="redirect" th:value="${redirect}">
+
+                <div class="form-group">
+                    <label class="form-label" for="username">登录账号 <span class="required">*</span></label>
+                    <input class="form-control" type="text" id="username" name="username"
+                           th:value="${loginForm?.username}" placeholder="学号 / 账号" required autofocus>
+                    <div class="form-error" th:if="${#fields.hasErrors('loginForm.username')}"
+                         th:errors="*{loginForm.username}">账号错误</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">密码 <span class="required">*</span></label>
+                    <input class="form-control" type="password" id="password" name="password"
+                           placeholder="请输入密码" required>
+                    <div class="form-error" th:if="${#fields.hasErrors('loginForm.password')}"
+                         th:errors="*{loginForm.password}">密码错误</div>
+                </div>
+
+                <button class="btn btn-block btn-lg" type="submit">登 录</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="section-title">演示账号</div>
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>角色</th>
+                    <th>账号</th>
+                    <th>密码</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><span class="badge badge-warning">管理员</span></td>
+                    <td>admin</td>
+                    <td>admin123</td>
+                </tr>
+                <tr>
+                    <td><span class="badge">学生</span></td>
+                    <td>2021001</td>
+                    <td>123456</td>
+                </tr>
+                </tbody>
+            </table>
+            <div class="form-hint">还有问题？<a th:href="@{/register}">立即注册</a></div>
+        </div>
+
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
