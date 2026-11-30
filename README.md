@@ -1,165 +1,130 @@
-# 校园二手教材交易系统（textbook-market）
+﻿# 鏍″洯浜屾墜鏁欐潗浜ゆ槗绯荤粺锛坱extbook-market锛?
+鍩轰簬 Spring Boot 3 + Thymeleaf + MyBatis-Plus + MySQL 8 鐨勬牎鍥簩鎵嬫暀鏉愪氦鏄撳钩鍙帮紝瑕嗙洊
+**鏁欐潗鍙戝竷 鈫?骞冲彴瀹℃牳 鈫?鎼滅储娴忚 鈫?涓嬪崟浜ゆ槗 鈫?浜や粯鏀惰揣 鈫?鍙屽悜璇勪环 鈫?涓炬姤澶勭悊 鈫?鍚庡彴娌荤悊** 鍏ㄦ祦绋嬨€?
+## 鎶€鏈爤
 
-基于 Spring Boot 3 + Thymeleaf + MyBatis-Plus + MySQL 8 的校园二手教材交易平台，覆盖
-**教材发布 → 平台审核 → 搜索浏览 → 下单交易 → 交付收货 → 双向评价 → 举报处理 → 后台治理** 全流程。
-
-## 技术栈
-
-| 层次 | 技术 |
+| 灞傛 | 鎶€鏈?|
 |---|---|
-| 语言 / 运行时 | Java 21 |
-| 框架 | Spring Boot 3.2.0（Spring MVC） |
-| 模板引擎 | Thymeleaf 3 |
+| 璇█ / 杩愯鏃?| Java 21 |
+| 妗嗘灦 | Spring Boot 3.2.0锛圫pring MVC锛?|
+| 妯℃澘寮曟搸 | Thymeleaf 3 |
 | ORM | MyBatis-Plus 3.5.7 + XML Mapper |
-| 数据库 | MySQL 8.0（utf8mb4） |
-| 连接池 | HikariCP |
-| 密码加密 | BCrypt（`spring-security-crypto`，未引入整套 Spring Security） |
-| 参数校验 | Bean Validation |
-| 构建 | Maven |
+| 鏁版嵁搴?| MySQL 8.0锛坲tf8mb4锛?|
+| 杩炴帴姹?| HikariCP |
+| 瀵嗙爜鍔犲瘑 | BCrypt锛坄spring-security-crypto`锛屾湭寮曞叆鏁村 Spring Security锛?|
+| 鍙傛暟鏍￠獙 | Bean Validation |
+| 鏋勫缓 | Maven |
 
-## 环境要求
+## 鐜瑕佹眰
 
 - JDK 21
 - Maven 3.9+
-- MySQL 8.0（默认连接 `localhost:3306`，用户名 `root`，密码 `6666`）
-
-## 快速开始
-
-### 1. 初始化数据库
+- MySQL 8.0锛堥粯璁よ繛鎺?`localhost:3306`锛岀敤鎴峰悕 `root`锛屽瘑鐮?`6666`锛?
+## 蹇€熷紑濮?
+### 1. 鍒濆鍖栨暟鎹簱
 
 ```powershell
 mysql -uroot -p6666 < sql\init.sql
 ```
 
-也可以在 Navicat / MySQL Workbench 中执行 `sql/init.sql` 全量脚本。
-
-### 2. 配置数据库
-
-如本机 MySQL 密码不同，修改 `src/main/resources/application.yml`：
-
+涔熷彲浠ュ湪 Navicat / MySQL Workbench 涓墽琛?`sql/init.sql` 鍏ㄩ噺鑴氭湰銆?
+### 2. 閰嶇疆鏁版嵁搴?
+濡傛湰鏈?MySQL 瀵嗙爜涓嶅悓锛屼慨鏀?`src/main/resources/application.yml`锛?
 ```yaml
 spring:
   datasource:
     username: root
-    password: 你的MySQL密码
+    password: 浣犵殑MySQL瀵嗙爜
 ```
 
-### 3. 启动
+### 3. 鍚姩
 
 ```powershell
-# 方式一：脚本（构建并后台启动）
+# 鏂瑰紡涓€锛氳剼鏈紙鏋勫缓骞跺悗鍙板惎鍔級
 start.bat
 
-# 方式二：Maven
+# 鏂瑰紡浜岋細Maven
 mvn clean package -DskipTests
 java -jar target/textbook-market.jar
 
-# 方式三：开发模式
-mvn spring-boot:run
+# 鏂瑰紡涓夛細寮€鍙戞ā寮?mvn spring-boot:run
 ```
 
-访问 <http://localhost:8080>，停止运行使用 `stop.bat`。
+璁块棶 <http://localhost:8080>锛屽仠姝㈣繍琛屼娇鐢?`stop.bat`銆?
+## 婕旂ず璐﹀彿
 
-## 演示账号
-
-| 角色 | 账号 | 密码 |
+| 瑙掕壊 | 璐﹀彿 | 瀵嗙爜 |
 |---|---|---|
-| 管理员 | `admin` | `admin123` |
-| 管理员 | `admin2` | `admin123` |
-| 学生 | `2021001` ~ `2021010` | `123456` |
+| 绠＄悊鍛?| `admin` | `admin123` |
+| 绠＄悊鍛?| `admin2` | `admin123` |
+| 瀛︾敓 | `2021001` ~ `2021010` | `123456` |
 
-种子数据由 `sql/init.sql` 创建：12 用户、30 教材、25 订单、20 评价、5 举报。
+绉嶅瓙鏁版嵁鐢?`sql/init.sql` 鍒涘缓锛?2 鐢ㄦ埛銆?0 鏁欐潗銆?5 璁㈠崟銆?0 璇勪环銆? 涓炬姤銆?
+## 鍔熻兘娓呭崟
 
-## 功能清单
+### 鍓嶅彴
 
-### 前台
+- 棣栭〉锛氭渶鏂颁笂鏋躲€佺儹闂ㄦ暀鏉愩€佺湡瀹炲垎绫诲叆鍙ｃ€?- 鏁欐潗骞垮満锛氬叧閿瘝銆佸垎绫汇€佸闄€佽绋嬨€佷环鏍笺€佹垚鑹层€佷氦鏄撴柟寮忕瓫閫変笌鎺掑簭銆?- 鏁欐潗璇︽儏锛氬浘鐗囥€佸崠瀹躲€佹垚鑹层€佸簱瀛樸€佽瘎鍒嗐€佹敹钘忋€佷妇鎶ャ€佺珛鍗充笅鍗曘€?- 鏁欐潗鍙戝竷 / 缂栬緫锛氬浘鐗囦笂浼犮€佷笂涓嬫灦銆佸垹闄わ紙鏈夋垚浜よ褰曠殑鏁欐潗闇€鍏堜笅鏋讹級銆?- 鏀惰棌锛氬垪琛ㄣ€佽鎯呴〉 AJAX 鏀惰棌/鍙栨秷銆佸吋瀹?GET 鏀惰棌鍏ュ彛銆?- 璁㈠崟锛氫笅鍗曠‘璁ゃ€佸簱瀛樺師瀛愭墸鍑忋€佷拱瀹?鍗栧璁㈠崟鍒楄〃涓庤鎯呫€佺姸鎬佹搷浣溿€?- 浜ゆ槗鐘舵€佹満锛氱‘璁ゃ€佹嫆缁濄€佷粯娆俱€佷氦浠樸€佺‘璁ゆ敹璐с€佸彇娑堛€侀€€娆剧敵璇枫€佸钩鍙颁徊瑁併€?- 璇勪环锛氫粎宸插畬鎴愯鍗曞彲璇勪环锛屼竴鍗曚竴璇勶紝涔板崠鍙屾柟浜掕瘎锛岃嚜鍔ㄩ噸绠椾俊鐢ㄥ垎銆?- 绔欏唴娑堟伅锛氳鍗曘€佽瘎浠枫€佸鏍搞€佷妇鎶ャ€佺郴缁熼€氱煡锛屾湭璇昏鏍囥€佸崟鏉?鍏ㄩ儴宸茶銆?- 涓炬姤锛氫妇鎶ユ暀鏉?/ 鐢ㄦ埛 / 璇勪环锛屾煡鐪嬪鐞嗚繘搴︺€?- 涓汉涓績锛氳祫鏂欍€佸瘑鐮併€佹垜鐨勫彂甯冦€佹垜鐨勮鍗曘€佹敹钘忋€佽瘎浠枫€佷妇鎶ュ叆鍙ｃ€?
+### 绠＄悊鍚庡彴
 
-- 首页：最新上架、热门教材、真实分类入口。
-- 教材广场：关键词、分类、学院、课程、价格、成色、交易方式筛选与排序。
-- 教材详情：图片、卖家、成色、库存、评分、收藏、举报、立即下单。
-- 教材发布 / 编辑：图片上传、上下架、删除（有成交记录的教材需先下架）。
-- 收藏：列表、详情页 AJAX 收藏/取消、兼容 GET 收藏入口。
-- 订单：下单确认、库存原子扣减、买家/卖家订单列表与详情、状态操作。
-- 交易状态机：确认、拒绝、付款、交付、确认收货、取消、退款申请、平台仲裁。
-- 评价：仅已完成订单可评价，一单一评，买卖双方互评，自动重算信用分。
-- 站内消息：订单、评价、审核、举报、系统通知，未读角标、单条/全部已读。
-- 举报：举报教材 / 用户 / 评价，查看处理进度。
-- 个人中心：资料、密码、我的发布、我的订单、收藏、评价、举报入口。
-
-### 管理后台
-
-- 数据看板：用户、教材、在售、待审核、订单、成交额、待处理举报、评价数。
-- 教材审核：通过 / 驳回并通知卖家。
-- 订单仲裁：同意退款、驳回退款、关闭订单并恢复库存。
-- 用户管理：搜索筛选、封禁 / 恢复、重置密码。
-- 评价管理：关键词检索、删除违规评价并重算信用分。
-- 举报处理：核实成立并处置，或标记不成立，通知举报人。
-- 分类管理：新增、编辑、启停、删除（分类下有教材时禁止删除）。
-- 操作日志：记录管理员审核、仲裁、用户、举报、分类等操作。
-
-## 订单状态机
+- 鏁版嵁鐪嬫澘锛氱敤鎴枫€佹暀鏉愩€佸湪鍞€佸緟瀹℃牳銆佽鍗曘€佹垚浜ら銆佸緟澶勭悊涓炬姤銆佽瘎浠锋暟銆?- 鏁欐潗瀹℃牳锛氶€氳繃 / 椹冲洖骞堕€氱煡鍗栧銆?- 璁㈠崟浠茶锛氬悓鎰忛€€娆俱€侀┏鍥為€€娆俱€佸叧闂鍗曞苟鎭㈠搴撳瓨銆?- 鐢ㄦ埛绠＄悊锛氭悳绱㈢瓫閫夈€佸皝绂?/ 鎭㈠銆侀噸缃瘑鐮併€?- 璇勪环绠＄悊锛氬叧閿瘝妫€绱€佸垹闄よ繚瑙勮瘎浠峰苟閲嶇畻淇＄敤鍒嗐€?- 涓炬姤澶勭悊锛氭牳瀹炴垚绔嬪苟澶勭疆锛屾垨鏍囪涓嶆垚绔嬶紝閫氱煡涓炬姤浜恒€?- 鍒嗙被绠＄悊锛氭柊澧炪€佺紪杈戙€佸惎鍋溿€佸垹闄わ紙鍒嗙被涓嬫湁鏁欐潗鏃剁姝㈠垹闄わ級銆?- 鎿嶄綔鏃ュ織锛氳褰曠鐞嗗憳瀹℃牳銆佷徊瑁併€佺敤鎴枫€佷妇鎶ャ€佸垎绫荤瓑鎿嶄綔銆?
+## 璁㈠崟鐘舵€佹満
 
 ```text
-PENDING_CONFIRM ──卖家确认──▶ PENDING_PAYMENT ──买家付款──▶ PENDING_DELIVER
-       │ 拒绝/取消                 │ 取消 / 退款申请              │ 交付
-       ▼                           ▼                             ▼
-   REJECTED / CANCELLED        REFUNDING                    PENDING_REVIEW
-                                    │ 平台同意                    │ 买家确认收货
-                                    ▼                             ▼
-                                REFUNDED                      COMPLETED
+PENDING_CONFIRM 鈹€鈹€鍗栧纭鈹€鈹€鈻?PENDING_PAYMENT 鈹€鈹€涔板浠樻鈹€鈹€鈻?PENDING_DELIVER
+       鈹?鎷掔粷/鍙栨秷                 鈹?鍙栨秷 / 閫€娆剧敵璇?             鈹?浜や粯
+       鈻?                          鈻?                            鈻?   REJECTED / CANCELLED        REFUNDING                    PENDING_REVIEW
+                                    鈹?骞冲彴鍚屾剰                    鈹?涔板纭鏀惰揣
+                                    鈻?                            鈻?                                REFUNDED                      COMPLETED
 ```
 
-退款被驳回时回到 `PENDING_PAYMENT`；取消、拒绝、退款成功、平台关闭均恢复库存。
+閫€娆捐椹冲洖鏃跺洖鍒?`PENDING_PAYMENT`锛涘彇娑堛€佹嫆缁濄€侀€€娆炬垚鍔熴€佸钩鍙板叧闂潎鎭㈠搴撳瓨銆?
+## 涓昏璺敱
 
-## 主要路由
-
-| 模块 | 路由 |
+| 妯″潡 | 璺敱 |
 |---|---|
-| 首页 / 教材 | `/`、`/books`、`/books/{id}`、`/books/publish`、`/books/my` |
-| 收藏 / 举报 | `/favorites`、`/reports`、`/reports/new` |
-| 订单 | `/orders`、`/orders/confirm?bookId=`、`/orders/{orderNo}` |
-| 评价 / 消息 | `/reviews`、`/reviews/new?orderId=`、`/messages` |
-| 个人中心 | `/user/profile`、`/user/password` |
-| 管理后台 | `/admin`、`/admin/books`、`/admin/orders`、`/admin/users`、`/admin/reviews`、`/admin/reports`、`/admin/categories`、`/admin/logs` |
+| 棣栭〉 / 鏁欐潗 | `/`銆乣/books`銆乣/books/{id}`銆乣/books/publish`銆乣/books/my` |
+| 鏀惰棌 / 涓炬姤 | `/favorites`銆乣/reports`銆乣/reports/new` |
+| 璁㈠崟 | `/orders`銆乣/orders/confirm?bookId=`銆乣/orders/{orderNo}` |
+| 璇勪环 / 娑堟伅 | `/reviews`銆乣/reviews/new?orderId=`銆乣/messages` |
+| 涓汉涓績 | `/user/profile`銆乣/user/password` |
+| 绠＄悊鍚庡彴 | `/admin`銆乣/admin/books`銆乣/admin/orders`銆乣/admin/users`銆乣/admin/reviews`銆乣/admin/reports`銆乣/admin/categories`銆乣/admin/logs` |
 
-## 项目结构
+## 椤圭洰缁撴瀯
 
 ```text
 src/main/java/com/campus/textbook/
-├── TextbookMarketApplication.java
-├── common/        统一响应 / 分页 / 全局异常 / 枚举
-├── config/        MyBatis-Plus 分页 / MVC / 上传配置
-├── interceptor/   登录与角色拦截器
-├── controller/    前台控制器 + AdminController
-├── service/       业务层（OrderService / ReviewService / AdminService 等）
-├── mapper/        MyBatis-Plus Mapper + XML
-├── entity/        数据库实体
-├── dto/           入参对象
-├── vo/            出参对象
-└── util/          密码、订单号、文件工具
-```
+鈹溾攢鈹€ TextbookMarketApplication.java
+鈹溾攢鈹€ common/        缁熶竴鍝嶅簲 / 鍒嗛〉 / 鍏ㄥ眬寮傚父 / 鏋氫妇
+鈹溾攢鈹€ config/        MyBatis-Plus 鍒嗛〉 / MVC / 涓婁紶閰嶇疆
+鈹溾攢鈹€ interceptor/   鐧诲綍涓庤鑹叉嫤鎴櫒
+鈹溾攢鈹€ controller/    鍓嶅彴鎺у埗鍣?+ AdminController
+鈹溾攢鈹€ service/       涓氬姟灞傦紙OrderService / ReviewService / AdminService 绛夛級
+鈹溾攢鈹€ mapper/        MyBatis-Plus Mapper + XML
+鈹溾攢鈹€ entity/        鏁版嵁搴撳疄浣?鈹溾攢鈹€ dto/           鍏ュ弬瀵硅薄
+鈹溾攢鈹€ vo/            鍑哄弬瀵硅薄
+鈹斺攢鈹€ util/          瀵嗙爜銆佽鍗曞彿銆佹枃浠跺伐鍏?```
 
-## 测试与打包
-
+## 娴嬭瘯涓庢墦鍖?
 ```powershell
 mvn test
 mvn clean package -DskipTests
 ```
 
-产物：`target/textbook-market.jar`。
+浜х墿锛歚target/textbook-market.jar`銆?
+## 甯歌闂
 
-## 常见问题
-
-- **端口占用**：执行 `stop.bat`，或修改 `application.yml` 的 `server.port`。
-- **数据库连接失败**：确认 MySQL80 已启动、`textbook_market` 已初始化、账号密码正确。
-- **中文乱码**：确保数据库为 `utf8mb4`，命令行执行 `chcp 65001`；Java 源文件保持 UTF-8。
-- **上传图片无法访问**：确认项目根目录存在 `uploads` 目录且应用有写权限。
-
-## 开发文档
-
-| 文档 | 内容 |
+- **绔彛鍗犵敤**锛氭墽琛?`stop.bat`锛屾垨淇敼 `application.yml` 鐨?`server.port`銆?- **鏁版嵁搴撹繛鎺ュけ璐?*锛氱‘璁?MySQL80 宸插惎鍔ㄣ€乣textbook_market` 宸插垵濮嬪寲銆佽处鍙峰瘑鐮佹纭€?- **涓枃涔辩爜**锛氱‘淇濇暟鎹簱涓?`utf8mb4`锛屽懡浠よ鎵ц `chcp 65001`锛汮ava 婧愭枃浠朵繚鎸?UTF-8銆?- **涓婁紶鍥剧墖鏃犳硶璁块棶**锛氱‘璁ら」鐩牴鐩綍瀛樺湪 `uploads` 鐩綍涓斿簲鐢ㄦ湁鍐欐潈闄愩€?
+## 寮€鍙戞枃妗?
+| 鏂囨。 | 鍐呭 |
 |---|---|
-| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | 需求分析、角色权限矩阵、订单状态机 |
-| [docs/DATABASE.md](docs/DATABASE.md) | 表结构、ER 图、关键 SQL |
-| [docs/FILE-MANIFEST.md](docs/FILE-MANIFEST.md) | 逐文件职责清单 |
-| [docs/DEVELOPMENT-PATH.md](docs/DEVELOPMENT-PATH.md) | 分阶段开发路径与验收清单 |
+| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | 闇€姹傚垎鏋愩€佽鑹叉潈闄愮煩闃点€佽鍗曠姸鎬佹満 |
+| [docs/DATABASE.md](docs/DATABASE.md) | 琛ㄧ粨鏋勩€丒R 鍥俱€佸叧閿?SQL |
+| [docs/FILE-MANIFEST.md](docs/FILE-MANIFEST.md) | 閫愭枃浠惰亴璐ｆ竻鍗?|
+| [docs/DEVELOPMENT-PATH.md](docs/DEVELOPMENT-PATH.md) | 鍒嗛樁娈靛紑鍙戣矾寰勪笌楠屾敹娓呭崟 |
+
+
+## 课程实验说明
+- 本仓库为 JavaEE 课程项目，包含教材交易平台完整源码、SQL、部署文档与实验报告素材。
+- 实际技术栈：Spring Boot 3.2.0 + Thymeleaf + MyBatis-Plus + MySQL 8.0（按实际实现如实记录）。
+
